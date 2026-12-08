@@ -20,6 +20,7 @@ async function cg(path) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const res = await fetch(CG_BASE + path, { headers: { accept: 'application/json', ...CG_HEADERS } });
     if (res.status === 429) { await sleep(15000 * (attempt + 1)); continue; }
+    if (res.status === 401) throw new Error(`Coingecko 401 for ${path}: this endpoint or this network location needs an API key. Set the COINGECKO_API_KEY secret (and COINGECKO_PLAN=demo for a free Demo key).`);
     if (!res.ok) throw new Error(`Coingecko ${res.status} for ${path}`);
     return res.json();
   }
