@@ -426,7 +426,7 @@ ${proofHtml(s.preregistration)}
 <table><thead><tr><th>Token</th><th>Liquidity</th><th>1h buys / sells</th><th>Mint authority</th><th>Top 10 hold</th><th>Coingecko ↔ Solana</th><th>Verdict</th><th>Reasons (each links to its data)</th></tr></thead><tbody>${rows}</tbody></table>
 ${trackHtml}
 <p>Rules: mint and freeze authority revoked, no Coingecko honeypot flag, sells present; liquidity ≥ ${usd(s.rules.minLiquidityUsd)}, top 10 accounts ≤ ${s.rules.maxTop10Pct}%, developer wallet ≤ ${s.rules.maxDevPct}%, GeckoTerminal score ≥ 30. Any high-risk flag drops a pool; medium flags put it on the watch list. A pass is not a recommendation. Not financial advice.</p>
-<footer><a class="cg" href="${s.attribution.url}">Powered by CoinGecko</a> · <a href="${s.attribution.url}">${s.attribution.text}</a> (${esc(s.dataPlan)} plan) · Solana mainnet RPC · <a href="latest.json">Raw data</a> · <a href="history.json">Run history</a> · <a href="tracked.json">Track record data</a> · <a href="https://github.com/Kulturika/solana-pool-scout">Source code</a></footer></body></html>`;
+<footer><a class="cg" href="${s.attribution.url}">Powered by CoinGecko</a> · <a href="${s.attribution.url}">${s.attribution.text}</a> (${esc(s.dataPlan)} plan) · Solana mainnet RPC · <a href="history.json">Run history</a> · <a href="tracked.json">Track record data</a> · <a href="https://github.com/Kulturika/solana-pool-scout">Source code</a></footer></body></html>`;
 }
 
 async function updateHistory(summary) {
