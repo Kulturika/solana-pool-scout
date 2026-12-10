@@ -41,4 +41,5 @@ jobs:
           done
           exit 1
       - name: Fail if the track record failed
-        run: node -e "const s=require('./docs/latest.json').status||{}; if(s.track==='failed'){console.error('Track record failed: '+s.trackError); process.exit(1)}"
+        run: |
+          node -e "const s=require('./docs/latest.json').status||{}; if(s.track==='failed'){console.error('Track record failed, ' + s.trackError); process.exit(1)}"
