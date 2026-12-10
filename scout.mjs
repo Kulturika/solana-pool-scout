@@ -90,6 +90,15 @@ function crossCheck(p) {
   return Object.keys(out).length ? out : null;
 }
 
+// Last trades of a pool (Coingecko returns up to 300 from the past 24 h): who actually managed to sell?
+function analyzeTrades(trades, devAddress) {
+  const t = trades.map((d) => d.attributes).filter((a) => !a.is_anomalous);
+  const buys = t.filter((a) => a.kind === 'buy'), sells = t.filter((a) => a.kind === 'sell');
+  const sellUsd = sells.reduce((s, a) => s + Number(a.volume_in_usd || 0), 0);
+  const devSellUsd = devAddress ? sells.filter((a) => a.tx_from_address === devAddress).reduce((s, a) => s + Number(a.volume_in_usd || 0), 0) : 0;
+  return { trades: t.length, buys: buys.length, sells: sells.length, uniqueBuyers: new Set(buys.map((a) => a.tx_from_address)).size, uniqueSellers: new Set(sells.map((a) => a.tx_from_address)).size, sellUsd, devSellUsd };
+}
+
 function assess(p) {
   const flags = [];
   // Issuer-managed assets listed on Coingecko (stablecoins, tokenized stocks) keep their authorities by design:
@@ -99,10 +108,12 @@ function assess(p) {
   if (p.onchain?.mintAuthority) flags.push({ level: authLevel, text: `Mint authority is still live: new tokens can be printed${issuer}`, src: p.links.solscan });
   if (p.onchain?.freezeAuthority) flags.push({ level: authLevel, text: `Freeze authority is set: holders can be frozen${issuer}`, src: p.links.solscan });
   if (p.cgSecurity?.honeypot === 'yes') flags.push({ level: 'high', text: 'Coingecko marks this token as a honeypot', src: p.links.tokenInfo });
-  if (p.sells1h === 0 && p.buys1h > 5) flags.push({ level: 'high', text: `No sells in the last hour against ${p.buys1h} buys (possible honeypot)`, src: p.links.pool });
+  if (p.tradeCheck && p.tradeCheck.buys >= 10 && p.tradeCheck.sells === 0) flags.push({ level: 'high', text: `Not one sell among the last ${p.tradeCheck.trades} trades (${p.tradeCheck.uniqueBuyers} wallets bought): possible honeypot`, src: p.links.pool });
+  else if (p.sells1h === 0 && p.buys1h > 5) flags.push({ level: 'high', text: `No sells in the last hour against ${p.buys1h} buys (possible honeypot)`, src: p.links.pool });
   if (!(p.liquidityUsd >= RULES.minLiquidityUsd)) flags.push({ level: 'medium', text: p.liquidityUsd == null ? `Liquidity not reported yet (rule: ≥ ${usd(RULES.minLiquidityUsd)})` : `Thin liquidity: ${usd(p.liquidityUsd)} (rule: ≥ ${usd(RULES.minLiquidityUsd)})`, src: p.links.pool });
   if (p.onchain?.top10Pct != null && p.onchain.top10Pct > RULES.maxTop10Pct) flags.push({ level: 'medium', text: `Top 10 accounts hold ${pct(p.onchain.top10Pct)} of supply (rule: ≤ ${RULES.maxTop10Pct}%${p.onBondingCurve ? '; token is still on its launchpad bonding curve, which inflates this' : ''})`, src: p.links.holders });
   if (p.cgSecurity?.devPct != null && p.cgSecurity.devPct > RULES.maxDevPct) flags.push({ level: 'medium', text: `Developer wallet holds ${pct(p.cgSecurity.devPct)} of supply (rule: ≤ ${RULES.maxDevPct}%)`, src: p.links.tokenInfo });
+  if (p.tradeCheck && p.tradeCheck.sellUsd > 100 && p.tradeCheck.devSellUsd / p.tradeCheck.sellUsd > 0.5) flags.push({ level: 'medium', text: `Developer wallet made ${pct((p.tradeCheck.devSellUsd / p.tradeCheck.sellUsd) * 100)} of sell volume in its last trades (${usd(p.tradeCheck.devSellUsd)})`, src: p.links.pool });
   if (p.gtScore != null && p.gtScore < 30) flags.push({ level: 'medium', text: `Low GeckoTerminal trust score: ${p.gtScore.toFixed(0)}/100`, src: p.links.tokenInfo });
   if (p.ageMinutes < RULES.minAgeMinutes) flags.push({ level: 'low', text: `Very new: ${Math.round(p.ageMinutes)} minutes old`, src: p.links.pool });
   for (const [field, c] of Object.entries(p.crossCheck || {})) if (!c.agree) flags.push({ level: 'info', text: `Sources disagree on ${field} authority: Coingecko says "${c.coingecko}", Solana says "${c.solana}". The verdict uses the on-chain value.`, src: p.links.solscan });
@@ -152,9 +163,15 @@ async function screenPools(now) {
         p.coingeckoCoinId = at.coingecko_coin_id || null;
         p.holderCount = at.holders?.count ?? null;
         p.cgTop10Pct = num(at.holders?.distribution_percentage?.top_10);
+        p.developer = at.developer_address || null;
         p.cgSecurity = { mint: at.mint_authority ?? null, freeze: at.freeze_authority ?? null, honeypot: at.is_honeypot ?? null, devPct: num(at.developer_holding_percentage) };
         if (at.launchpad_details && at.launchpad_details.completed === false) p.onBondingCurve = true;
       } catch (e) { p.tokenInfoError = e.message; }
+    }
+    // For fresh pools, check the actual trades: can holders sell, and is the developer dumping?
+    if (pool.source === 'new' && CG_KEY && (p.buys1h || p.sells1h)) {
+      try { await sleep(CG_PAUSE_MS); p.tradeCheck = analyzeTrades((await cg(`/networks/solana/pools/${a.address}/trades`)).data || [], p.developer); }
+      catch (e) { p.tradesError = e.message; }
     }
     try { p.onchain = await onchainMint(mint); } catch (e) { p.onchainError = e.message; }
     // Public RPCs often refuse getTokenLargestAccounts; fall back to Coingecko's holder distribution.
@@ -312,7 +329,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 function renderHtml(s, pools, track, briefPath) {
   const ageText = (m) => (m < 120 ? Math.round(m) + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d');
   const xc = (p) => (!p.crossCheck ? '<span class="sub">–</span>' : Object.values(p.crossCheck).every((c) => c.agree) ? `<a href="${p.links.tokenInfo}" title="Coingecko token info matches the Solana mint account">✓ match</a>` : `<a class="bad" href="${p.links.tokenInfo}" title="Coingecko and Solana disagree; the verdict uses Solana">✗ differ</a>`);
-  const rows = pools.map((p) => `<tr class="${p.verdict}"><td><a href="${p.links.pool}">${esc(p.symbol)}</a><div class="sub">${esc(p.source)} · ${esc(p.dex)} · ${ageText(p.ageMinutes)}</div></td><td>${usd(p.liquidityUsd)}</td><td>${p.buys1h ?? '–'} / ${p.sells1h ?? '–'}</td><td><a href="${p.links.solscan}">${p.onchain ? (p.onchain.mintAuthority ? 'live' : 'revoked') : '?'}</a></td><td><a href="${p.links.holders}">${p.onchain ? pct(p.onchain.top10Pct) : '?'}</a>${p.onchain?.top10Source ? `<div class="sub">${p.onchain.top10Source === 'solana' ? 'on-chain' : 'Coingecko'}</div>` : ''}</td><td>${xc(p)}</td><td><span class="v">${p.verdict}</span></td><td>${p.flags.map((f) => `<a class="f-${f.level}" href="${f.src}">${esc(f.text)}</a>`).join('<br>') || '–'}</td></tr>`).join('\n');
+  const rows = pools.map((p) => `<tr class="${p.verdict}"><td><a href="${p.links.pool}">${esc(p.symbol)}</a><div class="sub">${esc(p.source)} · ${esc(p.dex)} · ${ageText(p.ageMinutes)}</div></td><td>${usd(p.liquidityUsd)}</td><td>${p.buys1h ?? '–'} / ${p.sells1h ?? '–'}${p.tradeCheck ? `<div class="sub">${p.tradeCheck.uniqueSellers} wallets sold (last ${p.tradeCheck.trades} trades)</div>` : ''}</td><td><a href="${p.links.solscan}">${p.onchain ? (p.onchain.mintAuthority ? 'live' : 'revoked') : '?'}</a></td><td><a href="${p.links.holders}">${p.onchain ? pct(p.onchain.top10Pct) : '?'}</a>${p.onchain?.top10Source ? `<div class="sub">${p.onchain.top10Source === 'solana' ? 'on-chain' : 'Coingecko'}</div>` : ''}</td><td>${xc(p)}</td><td><span class="v">${p.verdict}</span></td><td>${p.flags.map((f) => `<a class="f-${f.level}" href="${f.src}">${esc(f.text)}</a>`).join('<br>') || '–'}</td></tr>`).join('\n');
   const trackHtml = track ? `<h2>How earlier calls held up</h2><p>The agent remembers every call and re-checks each pool from ${TRACK.recheckAfterHours} hours later on through Coingecko's multi-pool endpoint. ${esc(track.rule)}. Tracking since ${track.since.slice(0, 16).replace('T', ' ')} UTC.${track.preregistered ? ` ${track.preregistered} of ${track.total} tracked calls were hashed and signed by the agent when they were made, so they cannot be edited after the fact.` : ''}</p>
 <table class="tr"><thead><tr><th>Call</th><th>Judged</th><th>Re-checked</th><th>Collapsed</th><th>Median liquidity change</th><th>Median price change</th></tr></thead><tbody>${trackLines(track).map((r) => `<tr class="${r.v}"><td><span class="v">${r.v}</span></td><td>${r.judged}</td><td>${r.rechecked}</td><td>${r.collapsed}${r.rechecked ? ` <span class="sub">(${Math.round((r.collapsed / r.rechecked) * 100)}%)</span>` : ''}</td><td>${signedPct(r.medianLiqChange)}</td><td>${signedPct(r.medianPriceChange)}</td></tr>`).join('')}</tbody></table>
 ${track.recentCollapses.length ? `<p class="sub">Recent collapses: ${track.recentCollapses.map((c) => `<a href="${c.link}">${esc(c.symbol)}</a> (called ${c.verdict}, liquidity ${signedPct(c.liqChange)})`).join(' · ')}</p>` : ''}` : '';
@@ -323,7 +340,7 @@ ${track.recentCollapses.length ? `<p class="sub">Recent collapses: ${track.recen
 <p class="sub">Last run: ${s.generatedAt.slice(0, 16).replace('T', ' ')} UTC · next run around ${s.nextRunApprox.slice(11, 16)} UTC · ${s.calls.coingecko} Coingecko calls, ${s.calls.solanaRpc} Solana RPC calls · <a href="${briefPath}">this run's brief</a></p>
 <div class="cards"><div class="card"><b>${s.counts.screened}</b>screened</div><div class="card"><b>${s.counts.passes}</b>pass</div><div class="card"><b>${s.counts.watch}</b>watch</div><div class="card"><b>${s.counts.drop}</b>dropped</div>${s.crossCheck.compared ? `<div class="card"><b>${s.crossCheck.agree}/${s.crossCheck.compared}</b>Coingecko ↔ Solana match</div>` : ''}</div>
 ${proofHtml(s.preregistration)}
-<div class="how"><div><b>1 · Discover</b>Newest and trending Solana pools from the Coingecko onchain API.</div><div><b>2 · Verify on Solana</b>Reads each mint account on mainnet: mint and freeze authority, top 10 holders.</div><div><b>3 · Cross-check</b>Compares Coingecko's security data with the chain. On a mismatch, the chain wins.</div><div><b>4 · Judge</b>Fixed, public rules sort each pool into pass, watch or drop, with a sourced reason per flag.</div><div><b>5 · Commit</b>Hashes and signs its calls with its Solana key before the outcome is known, and writes the hash to Solana devnet.</div><div><b>6 · Check back</b>Re-checks every judged pool later and publishes how many collapsed, per verdict.</div></div>
+<div class="how"><div><b>1 · Discover</b>Newest and trending Solana pools from the Coingecko onchain API.</div><div><b>2 · Verify</b>Reads each mint account on Solana mainnet (mint and freeze authority, top 10 holders) and checks fresh pools' recent trades: can wallets actually sell?</div><div><b>3 · Cross-check</b>Compares Coingecko's security data with the chain. On a mismatch, the chain wins.</div><div><b>4 · Judge</b>Fixed, public rules sort each pool into pass, watch or drop, with a sourced reason per flag.</div><div><b>5 · Commit</b>Hashes and signs its calls with its Solana key before the outcome is known, and writes the hash to Solana devnet.</div><div><b>6 · Check back</b>Re-checks every judged pool later and publishes how many collapsed, per verdict.</div></div>
 <h2>This run</h2>
 <table><thead><tr><th>Token</th><th>Liquidity</th><th>1h buys / sells</th><th>Mint authority</th><th>Top 10 hold</th><th>Coingecko ↔ Solana</th><th>Verdict</th><th>Reasons (each links to its data)</th></tr></thead><tbody>${rows}</tbody></table>
 ${trackHtml}

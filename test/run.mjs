@@ -24,6 +24,8 @@ globalThis.fetch = async (url, opts = {}) => {
   if (url.includes('/networks/solana/new_pools')) return json(fx.new_pools);
   if (url.includes('/networks/solana/trending_pools')) return json(fx.trending_pools);
   if (url.includes('/pools/multi/')) return json(fx.pools_multi);
+  const tr = url.match(/\/pools\/([^/]+)\/trades/);
+  if (tr) return json(fx.trades[tr[1]] || { data: [] });
   const ti = url.match(/\/tokens\/([^/]+)\/info/);
   if (ti) return fx.token_info[ti[1]] ? json(fx.token_info[ti[1]]) : json({ error: 'not found' }, 404);
   if (url.includes('devnet')) {
@@ -60,6 +62,9 @@ assert.equal(bySym.Togi.verdict, 'drop', 'live mint authority on chain drops the
 assert.ok(bySym.Togi.flags.some((f) => f.level === 'info' && /disagree/.test(f.text)), 'Coingecko/Solana mismatch is reported');
 assert.equal(bySym.HONEY.verdict, 'drop', 'Coingecko honeypot flag drops the pool');
 assert.ok(bySym.ROCK.flags.some((f) => /bonding curve/.test(f.text)), 'bonding-curve context is explained');
+assert.ok(bySym.Togi.flags.some((f) => /Not one sell among the last 12 trades/.test(f.text)), 'trades without any sell are flagged');
+assert.ok(bySym.ROCK.flags.some((f) => /Developer wallet made 95\.2% of sell volume/.test(f.text)), 'developer dumping is flagged');
+assert.equal(bySym.HONEY.tradeCheck, undefined, 'trending pools skip the trades check');
 assert.ok(latest.pools.every((p) => p.flags.every((f) => f.src.startsWith('https://'))), 'every flag links to a source');
 assert.equal(latest.crossCheck.compared > 0, true);
 const tr = latest.trackRecord;

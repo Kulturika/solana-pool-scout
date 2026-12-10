@@ -38,9 +38,10 @@ Coingecko's onchain API is the agent's eyes: it finds the pools, supplies the ma
 | `GET /onchain/networks/solana/new_pools?include=base_token,dex` | The newest Solana pools, with token and DEX in the same call |
 | `GET /onchain/networks/solana/trending_pools?include=base_token,dex` | Pools people are actually trading right now |
 | `GET /onchain/networks/solana/tokens/{address}/info` | GeckoTerminal trust score, holder count and top-10 share, `mint_authority`, `freeze_authority`, `is_honeypot`, developer holding, launchpad status |
+| `GET /onchain/networks/solana/pools/{address}/trades` | For fresh pools, up to 300 recent trades: did any wallet manage to sell, how many distinct sellers, is the developer wallet dumping |
 | `GET /onchain/networks/solana/pools/multi/{addresses}` | Liquidity and price of up to 30 earlier calls per request, for the track record |
 
-About 25 calls per run, 12 runs a day: well inside the free Demo plan. Data is credited as "Data by CoinGecko API" on the page, in every brief and in the Telegram post.
+About 35 calls per run, 12 runs a day: well inside the free Demo plan. Data is credited as "Data by CoinGecko API" on the page, in every brief and in the Telegram post.
 
 ## How Solana is used
 
@@ -73,10 +74,11 @@ node verify.mjs <a saved latest.json>              # any earlier run (git histor
 | Mint authority still live | high | Solana mint account |
 | Freeze authority set | high | Solana mint account |
 | Coingecko marks the token as a honeypot | high | Coingecko token info |
-| No sells in the last hour despite more than 5 buys | high | Coingecko pool transactions |
+| Not one sell among the last trades despite 10+ buys (fallback: no sells in 1 h despite 5+ buys) | high | Coingecko pool trades |
 | Liquidity below $5,000 or not reported | medium | Coingecko pool reserve |
 | Top 10 accounts hold more than 50% | medium | Solana largest accounts (Coingecko fallback) |
 | Developer wallet holds more than 20% | medium | Coingecko token info |
+| Developer wallet made more than half of recent sell volume | medium | Coingecko trades + token info |
 | GeckoTerminal trust score below 30 | medium | Coingecko token info |
 | Pool younger than 30 minutes | low | Coingecko pool creation time |
 | Coingecko and Solana disagree on an authority | info | both |
