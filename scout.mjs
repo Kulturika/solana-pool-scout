@@ -3,6 +3,7 @@
 // publishes a short, sourced risk brief, and later re-checks every pool it judged
 // to measure how its own calls held up. Every number links to its source.
 import { writeFile, mkdir, readFile } from 'node:fs/promises';
+import { canonicalCalls, sha256, preregister } from './preregister.mjs';
 
 const CG_KEY = process.env.COINGECKO_API_KEY || '';
 const CG_PLAN = (process.env.COINGECKO_PLAN || (CG_KEY ? 'pro' : 'public')).toLowerCase();
@@ -11,6 +12,8 @@ const CG_HEADERS = CG_KEY ? { [CG_PLAN === 'pro' ? 'x-cg-pro-api-key' : 'x-cg-de
 const CG_PAUSE_MS = Number(process.env.CG_PAUSE_MS ?? (CG_PLAN === 'pro' ? 300 : CG_KEY ? 1500 : 2500));
 const RPC = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
 const OUT = process.env.OUT_DIR || 'docs';
+const DEVNET_RPC = process.env.SOLANA_DEVNET_RPC_URL || 'https://api.devnet.solana.com';
+const PREREGISTER = process.env.PREREGISTER !== '0';
 const MAX_POOLS = Number(process.env.MAX_POOLS || 20);
 const RUN_EVERY_HOURS = Number(process.env.RUN_EVERY_HOURS || 2);
 const RULES = {
@@ -180,12 +183,12 @@ function outcomeOf(t) {
   return { liqChange, priceChange, collapsed };
 }
 
-async function updateTrackRecord(now, pools) {
+async function updateTrackRecord(now, pools, proof) {
   const file = `${OUT}/tracked.json`;
   const state = await loadJson(file, { pools: {} });
   for (const p of pools) {
     if (state.pools[p.poolAddress]) continue; // keep the first call; that is the one being judged
-    state.pools[p.poolAddress] = { symbol: p.symbol, source: p.source, verdict: p.verdict, at: now.toISOString(), liq0: p.liquidityUsd, price0: p.priceUsd, link: p.links.pool };
+    state.pools[p.poolAddress] = { symbol: p.symbol, source: p.source, verdict: p.verdict, at: now.toISOString(), liq0: p.liquidityUsd, price0: p.priceUsd, link: p.links.pool, ...(proof ? { proof } : {}) };
   }
   const keepMs = TRACK.keepDays * 864e5;
   for (const [addr, t] of Object.entries(state.pools)) if (now - new Date(t.at) > keepMs) delete state.pools[addr];
@@ -225,14 +228,27 @@ async function updateTrackRecord(now, pools) {
   }
   const worst = Object.values(state.pools).map((t) => ({ ...t, o: outcomeOf(t) })).filter((t) => t.o?.collapsed).sort((a, b) => new Date(b.last.at) - new Date(a.last.at)).slice(0, 5)
     .map((t) => ({ symbol: t.symbol, verdict: t.verdict, at: t.at, liqChange: t.o.liqChange, priceChange: t.o.priceChange, link: t.link }));
-  return { since: Object.values(state.pools).reduce((m, t) => (t.at < m ? t.at : m), now.toISOString()), rechecked, byVerdict, recentCollapses: worst, rule: `A call counts as collapsed when liquidity fell by more than ${TRACK.collapseLiqPct}% or the price fell by more than ${TRACK.collapsePricePct}% after it` };
+  const all = Object.values(state.pools);
+  return { preregistered: all.filter((t) => t.proof).length, total: all.length, since: Object.values(state.pools).reduce((m, t) => (t.at < m ? t.at : m), now.toISOString()), rechecked, byVerdict, recentCollapses: worst, rule: `A call counts as collapsed when liquidity fell by more than ${TRACK.collapseLiqPct}% or the price fell by more than ${TRACK.collapsePricePct}% after it` };
 }
 
 async function main() {
   const now = new Date();
   const pools = await screenPools(now);
+  const stamp = now.toISOString().slice(0, 13).replace('T', '-');
+  // Pre-register this run's calls on Solana devnet before any outcome is known.
+  await mkdir(`${OUT}/calls`, { recursive: true });
+  const canonical = canonicalCalls(now.toISOString(), pools);
+  const callsFile = `calls/${stamp}.json`;
+  await writeFile(`${OUT}/${callsFile}`, canonical);
+  const prereg = { file: callsFile, sha256: sha256(canonical) };
+  if (PREREGISTER) {
+    try { Object.assign(prereg, await preregister({ rpcUrl: DEVNET_RPC, memo: `pool-scout v1 ${now.toISOString()} ${callsFile} sha256:${prereg.sha256}`, secret: process.env.SOLANA_DEVNET_SECRET })); }
+    catch (e) { prereg.error = e.message; console.error(`Pre-registration skipped: ${e.message}`); }
+    if (!process.env.SOLANA_DEVNET_SECRET) delete prereg.memoSignature; // an ephemeral key proves nothing
+  }
   let track = null;
-  try { track = await updateTrackRecord(now, pools); } catch (e) { console.error(`Track record skipped: ${e.message}`); }
+  try { track = await updateTrackRecord(now, pools, prereg.signature ? prereg.explorer : prereg.memoSignature ? (prereg.ciRun || prereg.file) : null); } catch (e) { console.error(`Track record skipped: ${e.message}`); }
   const checks = pools.flatMap((p) => Object.values(p.crossCheck || {}));
   const summary = {
     generatedAt: now.toISOString(),
@@ -242,11 +258,11 @@ async function main() {
     crossCheck: { compared: checks.length, agree: checks.filter((c) => c.agree).length },
     calls: { coingecko: cgCalls, solanaRpc: rpcCalls },
     attribution: ATTRIBUTION,
+    preregistration: prereg,
   };
   await mkdir(`${OUT}/briefs`, { recursive: true });
   await writeFile(`${OUT}/latest.json`, JSON.stringify({ ...summary, trackRecord: track, pools }, null, 2));
   const md = renderMarkdown(summary, pools, track);
-  const stamp = now.toISOString().slice(0, 13).replace('T', '-');
   await writeFile(`${OUT}/briefs/${stamp}.md`, md);
   await writeFile(`${OUT}/index.html`, renderHtml(summary, pools, track, `briefs/${stamp}.md`));
   await updateHistory(summary);
@@ -264,6 +280,9 @@ function renderMarkdown(s, pools, track) {
   out += `Screened ${s.counts.screened} new and trending pools: ${s.counts.passes} pass the rules, ${s.counts.watch} to watch, ${s.counts.drop} dropped.`;
   if (s.crossCheck.compared) out += ` Coingecko and Solana agreed on ${s.crossCheck.agree} of ${s.crossCheck.compared} authority checks.`;
   out += '\n\n';
+  const pr = s.preregistration;
+  if (pr?.signature) out += `These calls were pre-registered on Solana devnet before any outcome was known: [memo transaction](${pr.explorer}) holds sha256 \`${pr.sha256}\` of [${pr.file}](../${pr.file}).\n\n`;
+  else if (pr?.memoSignature) out += `These calls were hashed (sha256 \`${pr.sha256}\` of [${pr.file}](../${pr.file})) and signed by the agent's Solana key \`${pr.signer}\` before any outcome was known${pr.ciRun ? `; the signature is logged in [this GitHub Actions run](${pr.ciRun})` : ''}.\n\n`;
   if (track) {
     out += `## How earlier calls held up\n\n${track.rule}. Calls tracked since ${track.since.slice(0, 16).replace('T', ' ')} UTC.\n\n| Call | Judged | Re-checked | Collapsed | Median liquidity change | Median price change |\n| --- | --- | --- | --- | --- | --- |\n`;
     for (const r of trackLines(track)) out += `| ${r.v} | ${r.judged} | ${r.rechecked} | ${r.collapsed} | ${signedPct(r.medianLiqChange)} | ${signedPct(r.medianPriceChange)} |\n`;
@@ -280,22 +299,31 @@ function renderMarkdown(s, pools, track) {
   return out + `${s.attribution.text} (${s.attribution.url}) and Solana mainnet RPC. Not financial advice. Rules-based screening only; a pass is not a recommendation.\n`;
 }
 
+function proofHtml(pr) {
+  if (!pr) return '';
+  const hash = `sha256 <code>${pr.sha256.slice(0, 16)}…</code> of <a href="${pr.file}">${pr.file}</a>`;
+  if (pr.signature) return `<p class="proof">🔒 This run's calls were committed on Solana devnet before any outcome was known: <a href="${pr.explorer}">memo transaction</a> with ${hash}, signed by the agent's key <code>${short(pr.signer)}</code>. Check it with <code>npm run verify</code>.</p>`;
+  if (pr.memoSignature) return `<p class="proof">🔒 This run's calls were hashed and signed by the agent's Solana key <code>${short(pr.signer)}</code> before any outcome was known: ${hash}${pr.ciRun ? `, logged with GitHub's timestamp in <a href="${pr.ciRun}">this Actions run</a>` : ''}. Check it with <code>npm run verify</code>.</p>`;
+  return '';
+}
+
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 function renderHtml(s, pools, track, briefPath) {
   const ageText = (m) => (m < 120 ? Math.round(m) + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d');
   const xc = (p) => (!p.crossCheck ? '<span class="sub">–</span>' : Object.values(p.crossCheck).every((c) => c.agree) ? `<a href="${p.links.tokenInfo}" title="Coingecko token info matches the Solana mint account">✓ match</a>` : `<a class="bad" href="${p.links.tokenInfo}" title="Coingecko and Solana disagree; the verdict uses Solana">✗ differ</a>`);
   const rows = pools.map((p) => `<tr class="${p.verdict}"><td><a href="${p.links.pool}">${esc(p.symbol)}</a><div class="sub">${esc(p.source)} · ${esc(p.dex)} · ${ageText(p.ageMinutes)}</div></td><td>${usd(p.liquidityUsd)}</td><td>${p.buys1h ?? '–'} / ${p.sells1h ?? '–'}</td><td><a href="${p.links.solscan}">${p.onchain ? (p.onchain.mintAuthority ? 'live' : 'revoked') : '?'}</a></td><td><a href="${p.links.holders}">${p.onchain ? pct(p.onchain.top10Pct) : '?'}</a>${p.onchain?.top10Source ? `<div class="sub">${p.onchain.top10Source === 'solana' ? 'on-chain' : 'Coingecko'}</div>` : ''}</td><td>${xc(p)}</td><td><span class="v">${p.verdict}</span></td><td>${p.flags.map((f) => `<a class="f-${f.level}" href="${f.src}">${esc(f.text)}</a>`).join('<br>') || '–'}</td></tr>`).join('\n');
-  const trackHtml = track ? `<h2>How earlier calls held up</h2><p>The agent remembers every call and re-checks each pool from ${TRACK.recheckAfterHours} hours later on through Coingecko's multi-pool endpoint. ${esc(track.rule)}. Tracking since ${track.since.slice(0, 16).replace('T', ' ')} UTC.</p>
+  const trackHtml = track ? `<h2>How earlier calls held up</h2><p>The agent remembers every call and re-checks each pool from ${TRACK.recheckAfterHours} hours later on through Coingecko's multi-pool endpoint. ${esc(track.rule)}. Tracking since ${track.since.slice(0, 16).replace('T', ' ')} UTC.${track.preregistered ? ` ${track.preregistered} of ${track.total} tracked calls were hashed and signed by the agent when they were made, so they cannot be edited after the fact.` : ''}</p>
 <table class="tr"><thead><tr><th>Call</th><th>Judged</th><th>Re-checked</th><th>Collapsed</th><th>Median liquidity change</th><th>Median price change</th></tr></thead><tbody>${trackLines(track).map((r) => `<tr class="${r.v}"><td><span class="v">${r.v}</span></td><td>${r.judged}</td><td>${r.rechecked}</td><td>${r.collapsed}${r.rechecked ? ` <span class="sub">(${Math.round((r.collapsed / r.rechecked) * 100)}%)</span>` : ''}</td><td>${signedPct(r.medianLiqChange)}</td><td>${signedPct(r.medianPriceChange)}</td></tr>`).join('')}</tbody></table>
 ${track.recentCollapses.length ? `<p class="sub">Recent collapses: ${track.recentCollapses.map((c) => `<a href="${c.link}">${esc(c.symbol)}</a> (called ${c.verdict}, liquidity ${signedPct(c.liqChange)})`).join(' · ')}</p>` : ''}` : '';
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pool Scout: Solana pool risk brief</title>
 <meta name="description" content="An autonomous agent that screens new and trending Solana pools with Coingecko onchain data, verifies token authorities on Solana and tracks how its own calls held up.">
-<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#0f1115;color:#e7e9ee;max-width:1400px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 4px}p{color:#aab;max-width:900px}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{padding:8px 10px;border-bottom:1px solid #262a33;text-align:left;vertical-align:top}th{font-size:12px;text-transform:uppercase;color:#889}a{color:#8ab4ff}.sub{font-size:12px;color:#889}.v{padding:2px 8px;border-radius:10px;font-size:12px}.passes .v{background:#1f4d2e}.watch .v{background:#5a4a12}.drop .v{background:#5a1c1c}.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.card{background:#171a21;padding:12px 16px;border-radius:8px;min-width:110px}.card b{font-size:22px;display:block}.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}.how div{background:#171a21;border-radius:8px;padding:12px 14px;font-size:14px;color:#c5c9d3}.how b{color:#e7e9ee;display:block;margin-bottom:2px}.bad{color:#ff9a8a}.f-high{color:#ffb4a8}.f-info{color:#9aa3b5}.tr{max-width:900px}footer{margin-top:28px;font-size:13px;color:#889}</style></head><body>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#0f1115;color:#e7e9ee;max-width:1400px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 4px}p{color:#aab;max-width:900px}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{padding:8px 10px;border-bottom:1px solid #262a33;text-align:left;vertical-align:top}th{font-size:12px;text-transform:uppercase;color:#889}a{color:#8ab4ff}.sub{font-size:12px;color:#889}.v{padding:2px 8px;border-radius:10px;font-size:12px}.passes .v{background:#1f4d2e}.watch .v{background:#5a4a12}.drop .v{background:#5a1c1c}.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.card{background:#171a21;padding:12px 16px;border-radius:8px;min-width:110px}.card b{font-size:22px;display:block}.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}.how div{background:#171a21;border-radius:8px;padding:12px 14px;font-size:14px;color:#c5c9d3}.how b{color:#e7e9ee;display:block;margin-bottom:2px}.bad{color:#ff9a8a}.f-high{color:#ffb4a8}.f-info{color:#9aa3b5}.tr{max-width:900px}.proof{background:#14202e;border:1px solid #24405e;border-radius:8px;padding:10px 14px;color:#c9d7ea;max-width:none}code{font-size:13px}footer{margin-top:28px;font-size:13px;color:#889}</style></head><body>
 <h1>Pool Scout</h1><p>An autonomous agent that screens the newest and trending Solana pools every ${RUN_EVERY_HOURS} hours, verifies each token directly on Solana, drops obvious risks, and then checks back later to measure how its own calls held up. Every number links to the data behind it.</p>
 <p class="sub">Last run: ${s.generatedAt.slice(0, 16).replace('T', ' ')} UTC · next run around ${s.nextRunApprox.slice(11, 16)} UTC · ${s.calls.coingecko} Coingecko calls, ${s.calls.solanaRpc} Solana RPC calls · <a href="${briefPath}">this run's brief</a></p>
 <div class="cards"><div class="card"><b>${s.counts.screened}</b>screened</div><div class="card"><b>${s.counts.passes}</b>pass</div><div class="card"><b>${s.counts.watch}</b>watch</div><div class="card"><b>${s.counts.drop}</b>dropped</div>${s.crossCheck.compared ? `<div class="card"><b>${s.crossCheck.agree}/${s.crossCheck.compared}</b>Coingecko ↔ Solana match</div>` : ''}</div>
-<div class="how"><div><b>1 · Discover</b>Newest and trending Solana pools from the Coingecko onchain API.</div><div><b>2 · Verify on Solana</b>Reads each mint account on mainnet: mint and freeze authority, top 10 holders.</div><div><b>3 · Cross-check</b>Compares Coingecko's security data with the chain. On a mismatch, the chain wins.</div><div><b>4 · Judge</b>Fixed, public rules sort each pool into pass, watch or drop, with a sourced reason per flag.</div><div><b>5 · Check back</b>Re-checks every judged pool later and publishes how many collapsed, per verdict.</div></div>
+${proofHtml(s.preregistration)}
+<div class="how"><div><b>1 · Discover</b>Newest and trending Solana pools from the Coingecko onchain API.</div><div><b>2 · Verify on Solana</b>Reads each mint account on mainnet: mint and freeze authority, top 10 holders.</div><div><b>3 · Cross-check</b>Compares Coingecko's security data with the chain. On a mismatch, the chain wins.</div><div><b>4 · Judge</b>Fixed, public rules sort each pool into pass, watch or drop, with a sourced reason per flag.</div><div><b>5 · Commit</b>Hashes and signs its calls with its Solana key before the outcome is known, and writes the hash to Solana devnet.</div><div><b>6 · Check back</b>Re-checks every judged pool later and publishes how many collapsed, per verdict.</div></div>
 <h2>This run</h2>
 <table><thead><tr><th>Token</th><th>Liquidity</th><th>1h buys / sells</th><th>Mint authority</th><th>Top 10 hold</th><th>Coingecko ↔ Solana</th><th>Verdict</th><th>Reasons (each links to its data)</th></tr></thead><tbody>${rows}</tbody></table>
 ${trackHtml}
