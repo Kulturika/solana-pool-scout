@@ -128,6 +128,8 @@ function assess(p) {
   if (p.tradeCheck && p.tradeCheck.sellUsd > 100 && p.tradeCheck.devSellUsd / p.tradeCheck.sellUsd > 0.5) flags.push({ level: 'medium', text: `Developer wallet made ${pct((p.tradeCheck.devSellUsd / p.tradeCheck.sellUsd) * 100)} of sell volume in its last trades (${usd(p.tradeCheck.devSellUsd)})`, src: p.links.pool });
   if (p.gtScore != null && p.gtScore < 30) flags.push({ level: 'medium', text: `Low GeckoTerminal trust score: ${p.gtScore.toFixed(0)}/100`, src: p.links.tokenInfo });
   if (p.ageMinutes < RULES.minAgeMinutes) flags.push({ level: 'low', text: `Very new: ${Math.round(p.ageMinutes)} minutes old`, src: p.links.pool });
+  // v3: without the on-chain mint check the safety rules cannot be applied, so the pool cannot pass.
+  if (!p.onchain) flags.push({ level: 'medium', text: `Security data incomplete: the on-chain mint check failed, so authorities and holders are unverified`, src: p.links.solscan });
   for (const [field, c] of Object.entries(p.crossCheck || {})) if (!c.agree) flags.push({ level: 'info', text: `Sources disagree on ${field} authority: Coingecko says "${c.coingecko}", Solana says "${c.solana}". The verdict uses the on-chain value.`, src: p.links.solscan });
   const weight = { high: 3, medium: 2, low: 1, info: 0 };
   const score = flags.reduce((s, f) => s + weight[f.level], 0);
@@ -202,6 +204,9 @@ async function screenPools(now) {
     // Public RPCs often refuse getTokenLargestAccounts; fall back to Coingecko's holder distribution.
     if (p.onchain && p.onchain.top10Pct == null && p.cgTop10Pct != null) { p.onchain.top10Pct = p.cgTop10Pct; p.onchain.top10Source = 'coingecko'; }
     p.crossCheck = crossCheck(p);
+    // Data quality is kept apart from the verdict: which inputs were actually available for this call.
+    p.dataQuality = { mintCheck: p.onchain ? 'ok' : 'failed', tokenInfo: !CG_KEY ? 'skipped' : p.tokenInfoError ? 'failed' : 'ok', trades: p.tradeCheck ? 'ok' : p.tradesError ? 'failed' : 'skipped' };
+    p.dataQuality.complete = p.dataQuality.mintCheck === 'ok';
     Object.assign(p, assess(p));
     pools.push(p);
     await sleep(CG_PAUSE_MS);
@@ -213,15 +218,34 @@ async function screenPools(now) {
 
 // ---- Track record: remember every call, re-check it later, publish how the calls held up ----
 
+// Only a missing file starts fresh. A file that cannot be read or parsed stops the step, so a damaged
+// track record is never overwritten with an empty one.
 async function loadJson(file, fallback) {
-  try { return JSON.parse(await readFile(file, 'utf8')); } catch { return fallback; }
+  let text;
+  try { text = await readFile(file, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return fallback; throw e; }
+  try { return JSON.parse(text); } catch (e) { throw new Error(`${file} is not valid JSON, refusing to overwrite it: ${e.message}`); }
 }
 
-// Label policy v2-24h: each call gets exactly one outcome label, taken from the first re-check inside
-// 24 h ± 2 h after the call, then frozen. A pool that could not be fetched inside that window is
+// Decision policy: the rules that turn data into a verdict. Calls are judged and scored per policy, so a
+// rule change never mixes old and new calls in one metric. v1: authorities, honeypot, liquidity, holders,
+// GT score. v2 (from merge 120a49f, 2026-12-10 18:43 UTC): adds the trades check and the megafilter source.
+// v3: a pool whose on-chain mint check failed can no longer pass; it goes to watch with a visible flag.
+// Calls store their policy; older entries without one are assigned by time.
+const DECISION_POLICY = 'v3';
+const POLICY_SINCE = { v2: '2026-12-10T18:43:17Z' };
+const policyOf = (t) => t.policy || (t.at >= POLICY_SINCE.v2 ? 'v2' : 'v1');
+// A proof is on-chain (confirmed devnet memo) or signed (agent signature logged in CI / calls file).
+const proofKind = (t) => (!t.proof ? null : typeof t.proof === 'object' ? t.proof.kind : t.proof.includes('explorer.solana.com') ? 'onchain' : 'signed');
+
+// Label policy v2-24h: each call gets exactly one outcome label, taken from the re-check closest to 24 h
+// inside 24 h ± 2 h after the call, and frozen only once that window has ended. A pool that could not be fetched inside that window is
 // labeled MISSING and counts neither as a hit nor as a miss. Re-checks from 2 h on are kept as an
 // "early look" only.
-const LABEL = { policy: 'v2-24h', atHours: 24, windowHours: 2 };
+// Label policy v2.1-24h (calls from decision policy v3 on): each endpoint needs a valid baseline (> 0) and
+// a valid measurement, otherwise that endpoint is MISSING. Combined: positive if at least one valid endpoint
+// collapsed, negative only if both are valid and neither collapsed, else MISSING. Older calls keep v2-24h.
+const LABEL = { policy: 'v2.1-24h', atHours: 24, windowHours: 2 };
+const LEGACY_LABEL = 'v2-24h';
 
 function change(from, to) { return from > 0 && to != null ? ((to - from) / from) * 100 : null; }
 
@@ -232,12 +256,22 @@ function outcomeOf(t) {
   return { liqChange, priceChange, collapsed };
 }
 
+const valid = (x) => typeof x === 'number' && Number.isFinite(x);
 function makeLabel(t, at, a) {
   const liq = num(a.reserve_in_usd), price = num(a.base_token_price_usd);
   const liqChange = change(t.liq0, liq), priceChange = change(t.price0, price);
-  return { policy: LABEL.policy, state: 'resolved', at, liq, price, liqChange, priceChange,
-    liqCollapsed: liqChange != null && liqChange < -TRACK.collapseLiqPct,
-    priceCollapsed: priceChange != null && priceChange < -TRACK.collapsePricePct };
+  if ((t.labelPolicy || LEGACY_LABEL) === LEGACY_LABEL) {
+    return { policy: LEGACY_LABEL, state: 'resolved', at, liq, price, liqChange, priceChange,
+      liqCollapsed: liqChange != null && liqChange < -TRACK.collapseLiqPct,
+      priceCollapsed: priceChange != null && priceChange < -TRACK.collapsePricePct };
+  }
+  const liqValid = valid(t.liq0) && t.liq0 > 0 && valid(liq), priceValid = valid(t.price0) && t.price0 > 0 && valid(price);
+  const liqCollapsed = liqValid ? liqChange < -TRACK.collapseLiqPct : null;
+  const priceCollapsed = priceValid ? priceChange < -TRACK.collapsePricePct : null;
+  const positive = liqCollapsed === true || priceCollapsed === true;
+  const negative = liqCollapsed === false && priceCollapsed === false;
+  return { policy: LABEL.policy, state: positive || negative ? 'resolved' : 'missing', at, liq, price, liqChange, priceChange,
+    liqValid, priceValid, liqCollapsed, priceCollapsed };
 }
 
 async function updateTrackRecord(now, pools, proof) {
@@ -245,7 +279,7 @@ async function updateTrackRecord(now, pools, proof) {
   const state = await loadJson(file, { pools: {} });
   for (const p of pools) {
     if (state.pools[p.poolAddress]) continue; // keep the first call; that is the one being judged
-    state.pools[p.poolAddress] = { symbol: p.symbol, source: p.source, verdict: p.verdict, at: now.toISOString(), liq0: p.liquidityUsd, price0: p.priceUsd, link: p.links.pool, ...(proof ? { proof } : {}) };
+    state.pools[p.poolAddress] = { symbol: p.symbol, source: p.source, verdict: p.verdict, policy: DECISION_POLICY, labelPolicy: LABEL.policy, dataComplete: p.dataQuality?.complete ?? null, at: now.toISOString(), liq0: p.liquidityUsd, price0: p.priceUsd, link: p.links.pool, ...(proof ? { proof } : {}) };
   }
   const keepMs = TRACK.keepDays * 864e5;
   const ageH = (t) => (now - new Date(t.at)) / 36e5;
@@ -253,7 +287,7 @@ async function updateTrackRecord(now, pools, proof) {
   for (const [addr, t] of Object.entries(state.pools)) {
     if (now - new Date(t.at) > keepMs) { delete state.pools[addr]; continue; }
     // Window over: freeze the candidate closest to 24 h, or MISSING if there was none.
-    if (!t.label && ageH(t) > hi) { t.label = t.labelCandidate ? { ...t.labelCandidate } : { policy: LABEL.policy, state: 'missing' }; delete t.labelCandidate; }
+    if (!t.label && ageH(t) > hi) { t.label = t.labelCandidate ? { ...t.labelCandidate } : { policy: t.labelPolicy || LEGACY_LABEL, state: 'missing' }; delete t.labelCandidate; }
   }
   // Pools inside their label window come first, then early looks, longest unchecked first; 30 per call.
   const open = Object.entries(state.pools).filter(([, t]) => !t.label && ageH(t) >= TRACK.recheckAfterHours);
@@ -271,10 +305,11 @@ async function updateTrackRecord(now, pools, proof) {
         rechecked++;
         t.last = { at: now.toISOString(), liq: num(a.reserve_in_usd), price: num(a.base_token_price_usd) };
         if (inWindow(t)) {
-          // Keep the measurement closest to 24 h (on a tie the earlier one); an exact hit is final at once.
+          // Keep the measurement closest to 24 h (on a tie the earlier one); it is frozen after the window.
           const cand = { ...makeLabel(t, now.toISOString(), a), offsetH: Math.abs(ageH(t) - LABEL.atHours) };
-          if (!t.labelCandidate || cand.offsetH < t.labelCandidate.offsetH) t.labelCandidate = cand;
-          if (cand.offsetH < 1 / 60) { t.label = t.labelCandidate; delete t.labelCandidate; }
+          // A complete measurement beats an incomplete one; otherwise the closer one to 24 h wins.
+          const rank = (c) => (c.state === 'resolved' ? 0 : 1);
+          if (!t.labelCandidate || rank(cand) < rank(t.labelCandidate) || (rank(cand) === rank(t.labelCandidate) && cand.offsetH < t.labelCandidate.offsetH)) t.labelCandidate = cand;
         }
       }
     } catch (e) { console.error(`Track record re-check failed: ${e.message}`); }
@@ -305,37 +340,60 @@ async function updateTrackRecord(now, pools, proof) {
       earlyMedianLiqChange: median(early.map((o) => o.liqChange)),
     };
   }
-  const lab = all.filter((t) => t.label?.state === 'resolved');
   const flagged = (t) => t.verdict !== 'passes';
   const pos = (t) => t.label.liqCollapsed || t.label.priceCollapsed;
-  const metrics = classMetrics({
-    tp: lab.filter((t) => flagged(t) && pos(t)).length, fp: lab.filter((t) => flagged(t) && !pos(t)).length,
-    fn: lab.filter((t) => !flagged(t) && pos(t)).length, tn: lab.filter((t) => !flagged(t) && !pos(t)).length,
-    missing: all.filter((t) => t.label?.state === 'missing').length, pending: all.filter((t) => !t.label).length,
-  });
+  const metricsOf = (rows) => {
+    const lab = rows.filter((t) => t.label?.state === 'resolved');
+    return classMetrics({
+      tp: lab.filter((t) => flagged(t) && pos(t)).length, fp: lab.filter((t) => flagged(t) && !pos(t)).length,
+      fn: lab.filter((t) => !flagged(t) && pos(t)).length, tn: lab.filter((t) => !flagged(t) && !pos(t)).length,
+      missing: rows.filter((t) => t.label?.state === 'missing').length, pending: rows.filter((t) => !t.label).length,
+    });
+  };
+  // Headline metrics cover the current decision policy only; older policies are reported separately.
+  const metricsByPolicy = {};
+  for (const v of [...new Set(all.map(policyOf))].sort()) metricsByPolicy[v] = metricsOf(all.filter((t) => policyOf(t) === v));
+  const current = all.filter((t) => policyOf(t) === DECISION_POLICY);
+  const metrics = metricsOf(current);
+  // One matrix per endpoint (v2.1 labels only): a call counts where that endpoint was valid.
+  const endpoint = (validKey, hitKey) => {
+    const rows = current.filter((t) => t.label?.policy === LABEL.policy && t.label[validKey]);
+    return classMetrics({ tp: rows.filter((t) => flagged(t) && t.label[hitKey]).length, fp: rows.filter((t) => flagged(t) && !t.label[hitKey]).length,
+      fn: rows.filter((t) => !flagged(t) && t.label[hitKey]).length, tn: rows.filter((t) => !flagged(t) && !t.label[hitKey]).length });
+  };
+  const metricsByEndpoint = { liquidity: endpoint('liqValid', 'liqCollapsed'), price: endpoint('priceValid', 'priceCollapsed') };
   const recentCollapses = all.filter((t) => t.label?.state === 'resolved' && (t.label.liqCollapsed || t.label.priceCollapsed)).sort((a, b) => new Date(b.label.at) - new Date(a.label.at)).slice(0, 5)
     .map((t) => ({ symbol: t.symbol, verdict: t.verdict, at: t.at, liqChange: t.label.liqChange, priceChange: t.label.priceChange, link: t.link }));
-  return { labelPolicy: LABEL.policy, metrics, preregistered: all.filter((t) => t.proof).length, total: all.length, since: all.reduce((m, t) => (t.at < m ? t.at : m), now.toISOString()), rechecked, byVerdict, recentCollapses,
-    rule: `Each call is labeled once, from the re-check closest to ${LABEL.atHours} h inside ${LABEL.atHours} h ± ${LABEL.windowHours} h, and the label is then frozen (policy ${LABEL.policy}). Liquidity collapse means liquidity fell by more than ${TRACK.collapseLiqPct}%, price collapse that the price fell by more than ${TRACK.collapsePricePct}%. A pool that could not be fetched in its window is MISSING and counts as neither` };
+  return { labelPolicy: LABEL.policy, decisionPolicy: DECISION_POLICY, metrics, metricsByPolicy, metricsByEndpoint,
+    preregistered: all.filter((t) => t.proof).length, proofs: { onchain: all.filter((t) => proofKind(t) === 'onchain').length, signed: all.filter((t) => proofKind(t) === 'signed').length },
+    total: all.length, since: all.reduce((m, t) => (t.at < m ? t.at : m), now.toISOString()), rechecked, byVerdict, recentCollapses,
+    rule: `Each call is labeled once, from the re-check closest to ${LABEL.atHours} h inside ${LABEL.atHours} h ± ${LABEL.windowHours} h, and the label is then frozen (policy ${LABEL.policy}). Liquidity collapse means liquidity fell by more than ${TRACK.collapseLiqPct}%, price collapse that the price fell by more than ${TRACK.collapsePricePct}%. From decision policy ${DECISION_POLICY} on, each endpoint needs a valid baseline and measurement: a call is a collapse if a valid endpoint collapsed, a non-collapse only if both endpoints are valid and held, otherwise MISSING. A pool that could not be fetched in its window is MISSING and counts as neither` };
 }
 
 async function main() {
   const now = new Date();
   const pools = await screenPools(now);
   const stamp = now.toISOString().slice(0, 13).replace('T', '-');
-  // Pre-register this run's calls on Solana devnet before any outcome is known.
+  // Pre-register this run's calls before any outcome is known. Each run gets its own calls file (second
+  // plus CI run id and attempt), and an existing file is never replaced with different bytes, so a signed
+  // file always stays verifiable.
   await mkdir(`${OUT}/calls`, { recursive: true });
-  const canonical = canonicalCalls(now.toISOString(), pools);
-  const callsFile = `calls/${stamp}.json`;
-  await writeFile(`${OUT}/${callsFile}`, canonical);
-  const prereg = { file: callsFile, sha256: sha256(canonical) };
+  const canonical = canonicalCalls(now.toISOString(), pools, DECISION_POLICY);
+  const runTag = process.env.GITHUB_RUN_ID ? `-r${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT || 1}` : '';
+  const callsFile = `calls/${now.toISOString().slice(0, 19).replace(/:/g, '')}Z${runTag}.json`;
+  try { await writeFile(`${OUT}/${callsFile}`, canonical, { flag: 'wx' }); }
+  catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+    if (await readFile(`${OUT}/${callsFile}`, 'utf8') !== canonical) throw new Error(`${callsFile} already exists with other content; not overwriting a registered calls file`);
+  }
+  const prereg = { file: callsFile, sha256: sha256(canonical), decisionPolicy: DECISION_POLICY };
   if (PREREGISTER) {
-    try { Object.assign(prereg, await preregister({ rpcUrl: DEVNET_RPC, memo: `pool-scout v1 ${now.toISOString()} ${callsFile} sha256:${prereg.sha256}`, secret: process.env.SOLANA_DEVNET_SECRET })); }
+    try { Object.assign(prereg, await preregister({ rpcUrl: DEVNET_RPC, memo: `pool-scout policy:${DECISION_POLICY} ${now.toISOString()} ${callsFile} sha256:${prereg.sha256}`, secret: process.env.SOLANA_DEVNET_SECRET })); }
     catch (e) { prereg.error = e.message; console.error(`Pre-registration skipped: ${e.message}`); }
     if (!process.env.SOLANA_DEVNET_SECRET) delete prereg.memoSignature; // an ephemeral key proves nothing
   }
   let track = null;
-  try { track = await updateTrackRecord(now, pools, prereg.signature ? prereg.explorer : prereg.memoSignature ? (prereg.ciRun || prereg.file) : null); } catch (e) { console.error(`Track record skipped: ${e.message}`); }
+  try { track = await updateTrackRecord(now, pools, prereg.signature ? { kind: 'onchain', ref: prereg.explorer } : prereg.memoSignature ? { kind: 'signed', ref: prereg.ciRun || prereg.file } : null); } catch (e) { console.error(`Track record skipped: ${e.message}`); }
   const checks = pools.flatMap((p) => Object.values(p.crossCheck || {}));
   const summary = {
     generatedAt: now.toISOString(),
@@ -410,15 +468,15 @@ function renderHtml(s, pools, track, briefPath) {
   const ageText = (m) => (m < 120 ? Math.round(m) + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d');
   const xc = (p) => (!p.crossCheck ? '<span class="sub">–</span>' : Object.values(p.crossCheck).every((c) => c.agree) ? `<a href="${p.links.tokenInfo}" title="Coingecko token info matches the Solana mint account">✓ match</a>` : `<a class="bad" href="${p.links.tokenInfo}" title="Coingecko and Solana disagree; the verdict uses Solana">✗ differ</a>`);
   const rows = pools.map((p) => `<tr class="${p.verdict}"><td><a href="${p.links.pool}">${esc(p.symbol)}</a><div class="sub">${esc(p.source)} · ${esc(p.dex)} · ${ageText(p.ageMinutes)}</div></td><td>${usd(p.liquidityUsd)}</td><td>${p.buys1h ?? '–'} / ${p.sells1h ?? '–'}${p.tradeCheck ? `<div class="sub">${p.tradeCheck.uniqueSellers} wallets sold (last ${p.tradeCheck.trades} trades)</div>` : ''}</td><td><a href="${p.links.solscan}">${p.onchain ? (p.onchain.mintAuthority ? 'live' : 'revoked') : '?'}</a></td><td><a href="${p.links.holders}">${p.onchain ? pct(p.onchain.top10Pct) : '?'}</a>${p.onchain?.top10Source ? `<div class="sub">${p.onchain.top10Source === 'solana' ? 'on-chain' : 'Coingecko'}</div>` : ''}</td><td>${xc(p)}</td><td><span class="v">${p.verdict}</span></td><td>${p.flags.map((f) => `<a class="f-${f.level}" href="${f.src}">${esc(f.text)}</a>`).join('<br>') || '–'}</td></tr>`).join('\n');
-  const trackHtml = track ? `<h2>How earlier calls held up</h2><p>The agent remembers every call and re-checks each pool from ${TRACK.recheckAfterHours} hours later on through Coingecko's multi-pool endpoint. ${esc(track.rule)}. Tracking since ${track.since.slice(0, 16).replace('T', ' ')} UTC.${track.preregistered ? ` ${track.preregistered} of ${track.total} tracked calls were hashed and signed by the agent when they were made, so they cannot be edited after the fact.` : ''}</p>
+  const trackHtml = track ? `<h2>How earlier calls held up</h2><p>The agent remembers every call and re-checks each pool from ${TRACK.recheckAfterHours} hours later on through Coingecko's multi-pool endpoint. ${esc(track.rule)}. Tracking since ${track.since.slice(0, 16).replace('T', ' ')} UTC.${track.preregistered ? ` ${track.preregistered} of ${track.total} tracked calls were hashed and signed by the agent when they were made, so they cannot be edited after the fact (${track.proofs.onchain} also confirmed on Solana devnet, ${track.proofs.signed} signed and logged in CI).` : ''} Metrics cover decision policy ${track.decisionPolicy}; calls under earlier rules are scored separately in tracked data.</p>
 <table class="tr"><thead><tr><th>Call</th><th>Judged</th><th>Labeled at 24 h</th><th>Missing</th><th>Coverage</th><th>Liquidity collapse</th><th>Price collapse</th><th>Collapse rate</th><th>Early look (2–22 h)</th></tr></thead><tbody>${trackLines(track).map((r) => `<tr class="${r.v}"><td><span class="v">${r.v}</span></td><td>${r.judged}</td><td>${r.labeled}<div class="sub">${r.pending} pending</div></td><td>${r.missing}</td><td>${r.coverage == null ? 'NA' : Math.round(r.coverage * 100) + '%'}</td><td>${r.liqCollapsed}</td><td>${r.priceCollapsed}</td><td><b>${rate(r.collapsed, r.labeled)}</b></td><td>${r.earlyCollapsed}/${r.earlyLooks} collapsed<div class="sub">median liquidity ${signedPct(r.earlyMedianLiqChange)}</div></td></tr>`).join('')}</tbody></table>
 ${metricsHtml(track.metrics)}
 ${track.recentCollapses.length ? `<p class="sub">Recent collapses (24 h labels): ${track.recentCollapses.map((c) => `<a href="${c.link}">${esc(c.symbol)}</a> (called ${c.verdict}, liquidity ${signedPct(c.liqChange)})`).join(' · ')}</p>` : ''}` : '';
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pool Scout: Solana pool risk brief</title>
 <meta name="description" content="An autonomous agent that screens new and trending Solana pools with Coingecko onchain data, verifies token authorities on Solana and tracks how its own calls held up.">
-<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#0f1115;color:#e7e9ee;max-width:1400px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 4px}p{color:#aab;max-width:900px}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{padding:8px 10px;border-bottom:1px solid #262a33;text-align:left;vertical-align:top}th{font-size:12px;text-transform:uppercase;color:#889}a{color:#8ab4ff}.sub{font-size:12px;color:#889}.v{padding:2px 8px;border-radius:10px;font-size:12px}.passes .v{background:#1f4d2e}.watch .v{background:#5a4a12}.drop .v{background:#5a1c1c}.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.card{background:#171a21;padding:12px 16px;border-radius:8px;min-width:110px}.card b{font-size:22px;display:block}.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}.how div{background:#171a21;border-radius:8px;padding:12px 14px;font-size:14px;color:#c5c9d3}.how b{color:#e7e9ee;display:block;margin-bottom:2px}.bad{color:#ff9a8a}.f-high{color:#ffb4a8}.f-info{color:#9aa3b5}.tr{max-width:1100px}.proof{background:#14202e;border:1px solid #24405e;border-radius:8px;padding:10px 14px;color:#c9d7ea;max-width:none}code{font-size:13px}footer{margin-top:28px;font-size:14px;color:#889}.cg{font-weight:600}</style></head><body>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#0f1115;color:#e7e9ee;max-width:1400px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 4px}p{color:#aab;max-width:900px}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{padding:8px 10px;border-bottom:1px solid #262a33;text-align:left;vertical-align:top}th{font-size:12px;text-transform:uppercase;color:#889}a{color:#8ab4ff}.sub{font-size:12px;color:#889}.v{padding:2px 8px;border-radius:10px;font-size:12px}.passes .v{background:#1f4d2e}.watch .v{background:#5a4a12}.drop .v{background:#5a1c1c}.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.card{background:#171a21;padding:12px 16px;border-radius:8px;min-width:110px}.card b{font-size:22px;display:block}.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}.how div{background:#171a21;border-radius:8px;padding:12px 14px;font-size:14px;color:#c5c9d3}.how b{color:#e7e9ee;display:block;margin-bottom:2px}.bad{color:#ff9a8a}.f-high{color:#ffb4a8}.f-info{color:#9aa3b5}.tr{max-width:1100px}.proof{background:#14202e;border:1px solid #24405e;border-radius:8px;padding:10px 14px;color:#c9d7ea;max-width:none}code{font-size:13px}footer{margin-top:28px;font-size:14px;color:#889}.stale-warn{color:#ffd27a}.stale-bad{color:#ff8a7a;font-weight:600}.cg{font-weight:600}</style></head><body>
 <h1>Pool Scout</h1><p>An autonomous agent that screens the newest and trending Solana pools every ${RUN_EVERY_HOURS === 1 ? 'hour' : `${RUN_EVERY_HOURS} hours`}, verifies each token directly on Solana, drops obvious risks, and then checks back later to measure how its own calls held up. Every number links to the data behind it.</p>
-<p class="sub">Last run: ${s.generatedAt.slice(0, 16).replace('T', ' ')} UTC · next run around ${s.nextRunApprox.slice(11, 16)} UTC · ${s.calls.coingecko} Coingecko calls, ${s.calls.solanaRpc} Solana RPC calls · <a href="${briefPath}">this run's brief</a></p>
+<p class="sub"><span id="age" data-at="${s.generatedAt}"></span>Last run: ${s.generatedAt.slice(0, 16).replace('T', ' ')} UTC · next run around ${s.nextRunApprox.slice(11, 16)} UTC · ${s.calls.coingecko} Coingecko calls, ${s.calls.solanaRpc} Solana RPC calls · <a href="${briefPath}">this run's brief</a></p>
 <div class="cards"><div class="card"><b>${s.counts.screened}</b>screened</div><div class="card"><b>${s.counts.passes}</b>pass</div><div class="card"><b>${s.counts.watch}</b>watch</div><div class="card"><b>${s.counts.drop}</b>dropped</div>${s.crossCheck.compared ? `<div class="card"><b>${s.crossCheck.agree}/${s.crossCheck.compared}</b>Coingecko ↔ Solana match</div>` : ''}</div>
 ${proofHtml(s.preregistration)}
 <div class="how"><div><b>1 · Discover</b>Newest, fresh-and-active (megafilter) and trending Solana pools from the Coingecko onchain API.</div><div><b>2 · Verify</b>Reads each mint account on Solana mainnet (mint and freeze authority, top 10 holders) and checks fresh pools' recent trades: can wallets actually sell?</div><div><b>3 · Cross-check</b>Compares Coingecko's security data with the chain. On a mismatch, the chain wins.</div><div><b>4 · Judge</b>Fixed, public rules sort each pool into pass, watch or drop, with a sourced reason per flag.</div><div><b>5 · Commit</b>Hashes and signs its calls with its Solana key before the outcome is known, and writes the hash to Solana devnet.</div><div><b>6 · Check back</b>Re-checks every judged pool later and publishes how many collapsed, per verdict.</div></div>
@@ -426,7 +484,8 @@ ${proofHtml(s.preregistration)}
 <table><thead><tr><th>Token</th><th>Liquidity</th><th>1h buys / sells</th><th>Mint authority</th><th>Top 10 hold</th><th>Coingecko ↔ Solana</th><th>Verdict</th><th>Reasons (each links to its data)</th></tr></thead><tbody>${rows}</tbody></table>
 ${trackHtml}
 <p>Rules: mint and freeze authority revoked, no Coingecko honeypot flag, sells present; liquidity ≥ ${usd(s.rules.minLiquidityUsd)}, top 10 accounts ≤ ${s.rules.maxTop10Pct}%, developer wallet ≤ ${s.rules.maxDevPct}%, GeckoTerminal score ≥ 30. Any high-risk flag drops a pool; medium flags put it on the watch list. A pass is not a recommendation. Not financial advice.</p>
-<footer><a class="cg" href="${s.attribution.url}">Powered by CoinGecko</a> · <a href="${s.attribution.url}">${s.attribution.text}</a> (${esc(s.dataPlan)} plan) · Solana mainnet RPC · <a href="history.json">Run history</a> · <a href="tracked.json">Track record data</a> · <a href="https://github.com/Kulturika/solana-pool-scout">Source code</a></footer></body></html>`;
+<footer><a class="cg" href="${s.attribution.url}">Powered by CoinGecko</a> · <a href="${s.attribution.url}">${s.attribution.text}</a> (${esc(s.dataPlan)} plan) · Solana mainnet RPC · <a href="history.json">Run history</a> · <a href="tracked.json">Track record data</a> · <a href="https://github.com/Kulturika/solana-pool-scout">Source code</a></footer>
+<script>(function(){var e=document.getElementById('age');if(!e)return;var h=(Date.now()-Date.parse(e.dataset.at))/36e5;if(!(h>=0))return;e.textContent='Data is '+(h<1?Math.round(h*60)+' min':h.toFixed(1)+' h')+' old'+(h>=6?': the agent has not run for 6+ hours, these calls are stale':h>=3?': the next run is late':'')+' · ';e.className=h>=6?'stale-bad':h>=3?'stale-warn':'';})();</script></body></html>`;
 }
 
 async function updateHistory(summary) {

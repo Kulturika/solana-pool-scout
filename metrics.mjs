@@ -7,7 +7,7 @@ export function classMetrics({ tp, fp, fn, tn, missing = 0, pending = 0 }) {
   const labeled = tp + fp + fn + tn;
   const precision = ratio(tp, tp + fp);
   const recall = ratio(tp, tp + fn);
-  const f1 = precision != null && recall != null && precision + recall > 0 ? (2 * precision * recall) / (precision + recall) : null;
+  const f1 = ratio(2 * tp, 2 * tp + fp + fn); // defined as 0 when there are no true positives but errors
   return {
     tp, fp, fn, tn, labeled, missing, pending,
     due: labeled + missing, // PENDING calls are not due yet and stay out of the denominator

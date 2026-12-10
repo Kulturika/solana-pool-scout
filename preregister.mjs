@@ -30,9 +30,9 @@ export function b58decode(str) {
 const compactU16 = (n) => { const out = []; for (;;) { let b = n & 0x7f; n >>= 7; if (n) { out.push(b | 0x80); } else { out.push(b); return out; } } };
 
 // A canonical, order-stable record of what the agent called in this run.
-export function canonicalCalls(generatedAt, pools) {
+export function canonicalCalls(generatedAt, pools, decisionPolicy) {
   return JSON.stringify({
-    agent: 'pool-scout', version: 1, generatedAt,
+    agent: 'pool-scout', version: 1, ...(decisionPolicy ? { decisionPolicy } : {}), generatedAt,
     calls: pools.map((p) => ({ pool: p.poolAddress, mint: p.mint, verdict: p.verdict, liquidityUsd: p.liquidityUsd, priceUsd: p.priceUsd, flags: p.flags.map((f) => f.level + ':' + f.text) }))
       .sort((a, b) => (a.pool < b.pool ? -1 : 1)),
   });
@@ -96,13 +96,17 @@ export async function preregister({ rpcUrl, memo, secret, log = console.error })
     const { value: { blockhash } } = await call('getLatestBlockhash', [{ commitment: 'confirmed' }]);
     const { tx, signature } = buildMemoTx(payer, blockhash, memo);
     await call('sendTransaction', [tx.toString('base64'), { encoding: 'base64', preflightCommitment: 'confirmed' }]);
+    // Only a transaction confirmed without error counts as on-chain proof; otherwise it stays SUBMITTED.
+    out.onchainStatus = 'SUBMITTED'; out.submittedSignature = signature;
     for (let i = 0; i < 20; i++) {
       const st = (await call('getSignatureStatuses', [[signature]])).value[0];
-      if (st?.err) throw new Error(`memo transaction failed: ${JSON.stringify(st.err)}`);
-      if (st?.confirmationStatus === 'confirmed' || st?.confirmationStatus === 'finalized') break;
+      if (st?.err) { out.onchainStatus = 'FAILED'; throw new Error(`memo transaction failed: ${JSON.stringify(st.err)}`); }
+      if (st?.confirmationStatus === 'confirmed' || st?.confirmationStatus === 'finalized') { out.onchainStatus = st.confirmationStatus.toUpperCase(); break; }
       await wait(1500);
     }
-    log(`Pre-registered on devnet: ${signature}`);
+    if (out.onchainStatus === 'SUBMITTED') throw new Error(`memo transaction ${signature} not confirmed after 30 s`);
+    delete out.submittedSignature;
+    log(`Pre-registered on devnet (${out.onchainStatus}): ${signature}`);
     Object.assign(out, { signature, cluster: 'devnet', explorer: `https://explorer.solana.com/tx/${signature}?cluster=devnet` });
   } catch (e) { out.onchainError = e.message; log(`On-chain memo skipped: ${e.message}`); }
   return out;
