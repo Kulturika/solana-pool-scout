@@ -6,9 +6,12 @@ import { writeFile, mkdir, readFile } from 'node:fs/promises';
 import { canonicalCalls, sha256, preregister } from './preregister.mjs';
 
 const CG_KEY = process.env.COINGECKO_API_KEY || '';
-const CG_PLAN = (process.env.COINGECKO_PLAN || (CG_KEY ? 'pro' : 'public')).toLowerCase();
-const CG_BASE = CG_PLAN === 'pro' ? 'https://pro-api.coingecko.com/api/v3/onchain' : 'https://api.coingecko.com/api/v3/onchain';
-const CG_HEADERS = CG_KEY ? { [CG_PLAN === 'pro' ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key']: CG_KEY } : {};
+let CG_PLAN = (process.env.COINGECKO_PLAN || (CG_KEY ? 'pro' : 'public')).toLowerCase();
+const cgBase = (plan) => (plan === 'pro' ? 'https://pro-api.coingecko.com/api/v3/onchain' : 'https://api.coingecko.com/api/v3/onchain');
+const cgHeaders = (plan) => (CG_KEY ? { [plan === 'pro' ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key']: CG_KEY } : {});
+let CG_BASE = cgBase(CG_PLAN);
+let CG_HEADERS = cgHeaders(CG_PLAN);
+let planSwitched = false;
 const CG_PAUSE_MS = Number(process.env.CG_PAUSE_MS ?? (CG_PLAN === 'pro' ? 300 : CG_KEY ? 1500 : 2500));
 const RPC = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
 const OUT = process.env.OUT_DIR || 'docs';
@@ -40,8 +43,16 @@ async function cg(path) {
     cgCalls++;
     const res = await fetch(CG_BASE + path, { headers: { accept: 'application/json', ...CG_HEADERS } });
     if (res.status === 429) { await sleep(15000 * (attempt + 1)); continue; }
+    // A Demo key on the Pro host, or a Pro/Analyst key on the Demo host, is refused: switch once and retry.
+    if ((res.status === 400 || res.status === 401) && CG_KEY && !planSwitched) {
+      planSwitched = true;
+      const other = CG_PLAN === 'pro' ? 'demo' : 'pro';
+      console.error(`Coingecko ${res.status} with plan "${CG_PLAN}" (${(await res.text()).slice(0, 160)}); retrying as "${other}". Set COINGECKO_PLAN=${other} to skip this.`);
+      CG_PLAN = other; CG_BASE = cgBase(other); CG_HEADERS = cgHeaders(other);
+      attempt--; continue;
+    }
     if (res.status === 401) throw new Error(`Coingecko 401 for ${path}: this endpoint or this network location needs an API key. Set the COINGECKO_API_KEY secret (and COINGECKO_PLAN=demo for a free Demo key).`);
-    if (!res.ok) throw new Error(`Coingecko ${res.status} for ${path}`);
+    if (!res.ok) throw new Error(`Coingecko ${res.status} for ${path}: ${(await res.text()).slice(0, 200)}`);
     return res.json();
   }
   throw new Error(`Coingecko rate limit for ${path}`);

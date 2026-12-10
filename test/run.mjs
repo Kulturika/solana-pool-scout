@@ -19,8 +19,11 @@ await writeFile(join(out, 'tracked.json'), JSON.stringify({ pools: { [old]: { sy
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const calls = [];
 const devnet = {};
+let switched = false;
 globalThis.fetch = async (url, opts = {}) => {
   url = String(url); calls.push(url);
+  // First Coingecko call: pretend the key belongs to another plan, so the agent must switch hosts.
+  if (url.includes('coingecko.com') && !switched) { switched = true; return new Response('{"status":{"error_code":10011}}', { status: 400 }); }
   if (url.includes('/networks/solana/new_pools')) return json(fx.new_pools);
   if (url.includes('/networks/solana/trending_pools')) return json(fx.trending_pools);
   if (url.includes('/pools/multi/')) return json(fx.pools_multi);
@@ -56,6 +59,8 @@ console.log = realLog;
 
 const latest = JSON.parse(await readFile(join(out, 'latest.json'), 'utf8'));
 const bySym = Object.fromEntries(latest.pools.map((p) => [p.symbol, p]));
+assert.equal(latest.dataPlan, 'pro', 'a key refused on the Demo host is retried on the Pro host');
+assert.ok(calls.some((u) => u.startsWith('https://pro-api.coingecko.com')));
 assert.equal(latest.counts.screened, 4, 'screens new + trending pools, deduplicated');
 assert.equal(bySym.BPCATE.verdict, 'watch', 'thin/unknown liquidity puts a pool on watch');
 assert.equal(bySym.Togi.verdict, 'drop', 'live mint authority on chain drops the pool');
