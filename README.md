@@ -2,6 +2,8 @@
 
 An agent that screens the newest Solana pools every four hours and publishes a short risk brief in which every figure links to the data behind it.
 
+**Live brief:** https://kulturika.github.io/solana-pool-scout/
+
 Built for the Long Tail hackathon (Coingecko API x Superteam), AI Agents track.
 
 ## What it does
