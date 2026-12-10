@@ -89,8 +89,12 @@ function crossCheck(p) {
 
 function assess(p) {
   const flags = [];
-  if (p.onchain?.mintAuthority) flags.push({ level: 'high', text: 'Mint authority is still live: new tokens can be printed', src: p.links.solscan });
-  if (p.onchain?.freezeAuthority) flags.push({ level: 'high', text: 'Freeze authority is set: holders can be frozen', src: p.links.solscan });
+  // Issuer-managed assets listed on Coingecko (stablecoins, tokenized stocks) keep their authorities by design:
+  // still flagged, but as a medium risk with that context instead of an automatic drop.
+  const issuer = p.coingeckoCoinId ? ` (expected for an issuer-managed asset; listed on Coingecko as "${p.coingeckoCoinId}")` : '';
+  const authLevel = p.coingeckoCoinId ? 'medium' : 'high';
+  if (p.onchain?.mintAuthority) flags.push({ level: authLevel, text: `Mint authority is still live: new tokens can be printed${issuer}`, src: p.links.solscan });
+  if (p.onchain?.freezeAuthority) flags.push({ level: authLevel, text: `Freeze authority is set: holders can be frozen${issuer}`, src: p.links.solscan });
   if (p.cgSecurity?.honeypot === 'yes') flags.push({ level: 'high', text: 'Coingecko marks this token as a honeypot', src: p.links.tokenInfo });
   if (p.sells1h === 0 && p.buys1h > 5) flags.push({ level: 'high', text: `No sells in the last hour against ${p.buys1h} buys (possible honeypot)`, src: p.links.pool });
   if (!(p.liquidityUsd >= RULES.minLiquidityUsd)) flags.push({ level: 'medium', text: p.liquidityUsd == null ? `Liquidity not reported yet (rule: ≥ ${usd(RULES.minLiquidityUsd)})` : `Thin liquidity: ${usd(p.liquidityUsd)} (rule: ≥ ${usd(RULES.minLiquidityUsd)})`, src: p.links.pool });
@@ -142,6 +146,7 @@ async function screenPools(now) {
         const ti = await cg(`/networks/solana/tokens/${mint}/info`);
         const at = ti.data?.attributes || {};
         p.gtScore = num(at.gt_score);
+        p.coingeckoCoinId = at.coingecko_coin_id || null;
         p.holderCount = at.holders?.count ?? null;
         p.cgTop10Pct = num(at.holders?.distribution_percentage?.top_10);
         p.cgSecurity = { mint: at.mint_authority ?? null, freeze: at.freeze_authority ?? null, honeypot: at.is_honeypot ?? null, devPct: num(at.developer_holding_percentage) };
