@@ -108,7 +108,7 @@ assert.equal(cand('V21CrashNoPrice11111111111111111111111111111').liqCollapsed, 
 assert.equal(cand('V21CrashNoPrice11111111111111111111111111111').priceCollapsed, null, 'invalid endpoint is null, not false');
 assert.equal(cand('V21BothNull111111111111111111111111111111111').state, 'missing', 'both null: MISSING');
 assert.ok(tr.metricsByPolicy.v1 && tr.metricsByPolicy.v3 && tr.decisionPolicy === 'v3', 'metrics are kept per decision policy');
-assert.equal(tr.headline.enough, false); assert.match(tr.headline.text, /^Not enough data yet: n = \d+\/\d+/, 'too few labels: no headline rate');
+assert.equal(tr.headline.enough, false); assert.match(tr.headline.text, /^First 24 h results arrive from about \d\d:\d\d UTC on \d\d [A-Z][a-z]{2} · 0 of \d+ calls labeled so far/, 'too few labels: progress instead of a rate');
 assert.equal(latest.status.track, 'ok'); assert.equal(latest.status.sign, 'ok');
 assert.ok(tr.metricsByEndpoint.liquidity && tr.metricsByEndpoint.price, 'one matrix per endpoint');
 // Calls file: unique per run, and never overwritten with other bytes.

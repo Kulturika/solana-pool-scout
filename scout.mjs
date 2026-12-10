@@ -71,15 +71,15 @@ async function onchainMint(mint) {
   const info = await rpc('getAccountInfo', [mint, { encoding: 'jsonParsed' }]);
   const parsed = info?.value?.data?.parsed?.info;
   if (!parsed) return null;
-  let top10Pct = null;
-  for (let attempt = 0; attempt < 3 && top10Pct == null; attempt++) try {
-    if (attempt) await sleep(2000 * attempt);
+  let top10Pct = null, top10Error = null;
+  for (let attempt = 0; attempt < 4 && top10Pct == null; attempt++) try {
+    if (attempt) await sleep(2000 * 2 ** (attempt - 1));
     const largest = await rpc('getTokenLargestAccounts', [mint]);
     const supply = Number(parsed.supply) / 10 ** parsed.decimals;
     const top = largest.value.slice(0, 10).reduce((s, a) => s + Number(a.uiAmount || 0), 0);
     top10Pct = supply > 0 ? (top / supply) * 100 : null;
-  } catch { /* some RPCs rate-limit this call */ }
-  return { mintAuthority: parsed.mintAuthority || null, freezeAuthority: parsed.freezeAuthority || null, top10Pct, top10Source: top10Pct != null ? 'solana' : null, program: info.value.owner };
+  } catch (e) { top10Error = String(e.message || e).slice(0, 120); } // public RPCs often rate-limit this call
+  return { mintAuthority: parsed.mintAuthority || null, freezeAuthority: parsed.freezeAuthority || null, top10Pct, top10Source: top10Pct != null ? 'solana' : null, ...(top10Pct == null && top10Error ? { top10Error } : {}), program: info.value.owner };
 }
 
 const num = (v) => (v == null || v === '' || isNaN(Number(v)) ? null : Number(v));
@@ -246,6 +246,7 @@ const proofKind = (t) => (!t.proof ? null : typeof t.proof === 'object' ? t.proo
 // collapsed, negative only if both are valid and neither collapsed, else MISSING. Older calls keep v2-24h.
 const LABEL = { policy: 'v2.1-24h', atHours: 24, windowHours: 2 };
 const LEGACY_LABEL = 'v2-24h';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const HEADLINE_MIN = 10; // labeled calls per group before the headline rate is shown
 
 function change(from, to) { return from > 0 && to != null ? ((to - from) / from) * 100 : null; }
@@ -366,13 +367,17 @@ async function updateTrackRecord(now, pools, proof) {
   const res = current.filter((t) => t.label?.state === 'resolved');
   const grp = (rows) => ({ labeled: rows.length, collapsed: rows.filter(pos).length, rate: rows.length ? rows.filter(pos).length / rows.length : null });
   const warned = grp(res.filter(flagged)), passed = grp(res.filter((t) => !flagged(t)));
+  // Labels freeze when the 24 h ± 2 h window closes, so the first one is due 26 h after the oldest call.
+  const firstDue = new Date(Math.min(...current.map((t) => +new Date(t.at)), +now) + (LABEL.atHours + LABEL.windowHours) * 36e5).toISOString();
   const enough = warned.labeled >= HEADLINE_MIN && passed.labeled >= HEADLINE_MIN;
   const pctTxt = (r) => `${Math.round(r * 100)}%`;
   const headline = { policy: DECISION_POLICY, labelPolicy: LABEL.policy, minPerGroup: HEADLINE_MIN, warned, passed, enough, asOf: now.toISOString(),
     ratio: enough && passed.rate > 0 ? warned.rate / passed.rate : null,
     text: enough
       ? `Warned pools (watch/drop) collapsed in ${pctTxt(warned.rate)} of cases, passed pools in ${pctTxt(passed.rate)}${passed.rate > 0 ? ` (${(warned.rate / passed.rate).toFixed(1)}x)` : ''}; n = ${warned.labeled}/${passed.labeled}, 24 h, policy ${DECISION_POLICY}`
-      : `Not enough data yet: n = ${warned.labeled}/${passed.labeled} labeled calls (warned/passed) under policy ${DECISION_POLICY}; the headline appears at ${HEADLINE_MIN} per group` };
+      : res.length === 0 && current.length
+        ? `First 24 h results arrive from about ${firstDue.slice(11, 16)} UTC on ${firstDue.slice(8, 10)} ${MONTHS[+firstDue.slice(5, 7) - 1]} · 0 of ${current.length} calls labeled so far (policy ${DECISION_POLICY})`
+        : `${res.length} of ${current.length} calls labeled so far (${warned.labeled} warned, ${passed.labeled} passed, policy ${DECISION_POLICY}); the collapse rates appear at ${HEADLINE_MIN} per group` };
   const metricsByEndpoint = { liquidity: endpoint('liqValid', 'liqCollapsed'), price: endpoint('priceValid', 'priceCollapsed') };
   const recentCollapses = all.filter((t) => t.label?.state === 'resolved' && (t.label.liqCollapsed || t.label.priceCollapsed)).sort((a, b) => new Date(b.label.at) - new Date(a.label.at)).slice(0, 5)
     .map((t) => ({ symbol: t.symbol, verdict: t.verdict, at: t.at, liqChange: t.label.liqChange, priceChange: t.label.priceChange, link: t.link }));
@@ -483,7 +488,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 function renderHtml(s, pools, track, briefPath) {
   const ageText = (m) => (m < 120 ? Math.round(m) + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d');
   const xc = (p) => (!p.crossCheck ? '<span class="sub">–</span>' : Object.values(p.crossCheck).every((c) => c.agree) ? `<a href="${p.links.tokenInfo}" title="Coingecko token info matches the Solana mint account">✓ match</a>` : `<a class="bad" href="${p.links.tokenInfo}" title="Coingecko and Solana disagree; the verdict uses Solana">✗ differ</a>`);
-  const rows = pools.map((p) => `<tr class="${p.verdict}"><td><a href="${p.links.pool}">${esc(p.symbol)}</a><div class="sub">${esc(p.source)} · ${esc(p.dex)} · ${ageText(p.ageMinutes)}</div></td><td>${usd(p.liquidityUsd)}</td><td>${p.buys1h ?? '–'} / ${p.sells1h ?? '–'}${p.tradeCheck ? `<div class="sub">${p.tradeCheck.uniqueSellers} wallets sold (last ${p.tradeCheck.trades} trades)</div>` : ''}</td><td><a href="${p.links.solscan}">${p.onchain ? (p.onchain.mintAuthority ? 'live' : 'revoked') : '?'}</a></td><td><a href="${p.links.holders}">${p.onchain ? pct(p.onchain.top10Pct) : '?'}</a>${p.onchain?.top10Source ? `<div class="sub">${p.onchain.top10Source === 'solana' ? 'on-chain' : 'Coingecko'}</div>` : ''}</td><td>${xc(p)}</td><td><span class="v">${p.verdict}</span></td><td>${p.flags.map((f) => `<a class="f-${f.level}" href="${f.src}">${esc(f.text)}</a>`).join('<br>') || '–'}</td></tr>`).join('\n');
+  const rows = pools.map((p) => `<tr class="${p.verdict}"><td><a href="${p.links.pool}">${esc(p.symbol)}</a><div class="sub">${esc(p.source)} · ${esc(p.dex)} · ${ageText(p.ageMinutes)}</div></td><td>${usd(p.liquidityUsd)}</td><td>${p.buys1h ?? '–'} / ${p.sells1h ?? '–'}${p.tradeCheck ? `<div class="sub">${p.tradeCheck.uniqueSellers} wallets sold (last ${p.tradeCheck.trades} trades)</div>` : ''}</td><td><a href="${p.links.solscan}">${p.onchain ? (p.onchain.mintAuthority ? 'live' : 'revoked') : '?'}</a></td><td><a href="${p.links.holders}">${p.onchain ? (p.onchain.top10Pct != null ? pct(p.onchain.top10Pct) : 'see Solscan') : '?'}</a>${p.onchain?.top10Source ? `<div class="sub">${p.onchain.top10Source === 'solana' ? 'on-chain' : 'Coingecko'}</div>` : p.onchain ? `<div class="sub" title="${esc(p.onchain.top10Error || 'no holder data')}">${/429|too many|rate/i.test(p.onchain.top10Error || '') ? 'public RPC rate limit' : 'not reported yet (new token)'}; not used in the verdict</div>` : ''}</td><td>${xc(p)}</td><td><span class="v">${p.verdict}</span></td><td>${p.flags.map((f) => `<a class="f-${f.level}" href="${f.src}">${esc(f.text)}</a>`).join('<br>') || '–'}</td></tr>`).join('\n');
   const trackHtml = track ? `<h2>How earlier calls held up</h2><p>The agent remembers every call and re-checks each pool from ${TRACK.recheckAfterHours} hours later on through Coingecko's multi-pool endpoint. ${esc(track.rule)}. Tracking since ${track.since.slice(0, 16).replace('T', ' ')} UTC.${track.preregistered ? ` ${track.preregistered} of ${track.total} tracked calls were hashed and signed by the agent when they were made, so they cannot be edited after the fact (${track.proofs.onchain} also confirmed on Solana devnet, ${track.proofs.signed} signed and logged in CI).` : ''} Metrics cover decision policy ${track.decisionPolicy}; calls under earlier rules are scored separately in tracked data.</p>
 <table class="tr"><thead><tr><th>Call</th><th>Judged</th><th>Labeled at 24 h</th><th>Missing</th><th>Coverage</th><th>Liquidity collapse</th><th>Price collapse</th><th>Collapse rate</th><th>Early look (2–22 h)</th></tr></thead><tbody>${trackLines(track).map((r) => `<tr class="${r.v}"><td><span class="v">${r.v}</span></td><td>${r.judged}</td><td>${r.labeled}<div class="sub">${r.pending} pending</div></td><td>${r.missing}</td><td>${r.coverage == null ? 'NA' : Math.round(r.coverage * 100) + '%'}</td><td>${r.liqCollapsed}</td><td>${r.priceCollapsed}</td><td><b>${rate(r.collapsed, r.labeled)}</b></td><td>${r.earlyCollapsed}/${r.earlyLooks} collapsed<div class="sub">median liquidity ${signedPct(r.earlyMedianLiqChange)}</div></td></tr>`).join('')}</tbody></table>
 ${metricsHtml(track.metrics)}
