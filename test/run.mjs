@@ -29,7 +29,7 @@ globalThis.fetch = async (url, opts = {}) => {
   if (url.includes('devnet')) {
     const { method, params } = JSON.parse(opts.body);
     const ok = (result) => json({ jsonrpc: '2.0', id: 1, result });
-    if (method === 'getBalance') return ok({ value: devnet.funded ? 10_000_000 : 0 });
+    if (method === 'getBalance') return ok({ value: 10_000_000 });
     if (method === 'requestAirdrop') { devnet.funded = true; return ok('airdropSig'); }
     if (method === 'getLatestBlockhash') return ok({ value: { blockhash: 'EETubP5AKHgjPAhzPAFcb8BAY1hMH639CWCFTqi3hq1k' } });
     if (method === 'sendTransaction') { devnet.tx = Buffer.from(params[0], 'base64'); return ok('sent'); }
@@ -44,7 +44,7 @@ globalThis.fetch = async (url, opts = {}) => {
   throw new Error('Unexpected request ' + url);
 };
 
-Object.assign(process.env, { OUT_DIR: out, COINGECKO_API_KEY: 'test-key', COINGECKO_PLAN: 'demo', CG_PAUSE_MS: '0', SOLANA_RPC_URL: 'https://rpc.test/mainnet', SOLANA_DEVNET_RPC_URL: 'https://rpc.test/devnet' });
+Object.assign(process.env, { OUT_DIR: out, COINGECKO_API_KEY: 'test-key', COINGECKO_PLAN: 'demo', CG_PAUSE_MS: '0', SOLANA_RPC_URL: 'https://rpc.test/mainnet', SOLANA_DEVNET_RPC_URL: 'https://rpc.test/devnet', SOLANA_DEVNET_SECRET: JSON.stringify(fx.devnet_key) });
 delete process.env.TELEGRAM_BOT_TOKEN;
 const realLog = console.log; console.log = () => {};
 const origSetTimeout = globalThis.setTimeout; globalThis.setTimeout = (fn) => origSetTimeout(fn, 0); // skip retry waits
@@ -67,7 +67,12 @@ assert.equal(tr.byVerdict.watch.rechecked, 1, 'the 3-hour-old call was re-checke
 assert.equal(tr.byVerdict.watch.collapsed, 1, 'liquidity 20000 -> 1676 counts as collapsed');
 // The devnet memo transaction is signed correctly and carries the hash of the published calls file.
 const pr = latest.preregistration;
-assert.ok(pr.signature && !pr.error, 'calls were pre-registered');
+assert.ok(pr.signature && !pr.error && !pr.onchainError, 'calls were pre-registered');
+// verify.mjs checks the hash and the agent's signature offline (on-chain part removed for the test).
+const { execFileSync } = await import('node:child_process');
+await writeFile(join(out, 'offline.json'), JSON.stringify({ preregistration: { ...pr, signature: undefined } }));
+const report = execFileSync(process.execPath, [join(here, '../verify.mjs'), join(out, 'offline.json')]).toString();
+assert.ok(/Signature by agent key .* VALID/.test(report) && /VERIFIED/.test(report), 'verify.mjs confirms hash and signature');
 const tx = devnet.tx, msg = tx.subarray(65), sig = tx.subarray(1, 65);
 const pub = msg.subarray(4, 36);
 const key = createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), pub]), format: 'der', type: 'spki' });

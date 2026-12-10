@@ -22,7 +22,7 @@ GitHub Actions (every 2 h)
    ├─ 3 Verify ──── Solana mainnet RPC: mint account, largest token accounts
    ├─ 4 Cross-check Coingecko security data vs. the chain (the chain wins)
    ├─ 5 Judge ───── fixed public rules → passes / watch / drop, one sourced reason per flag
-   ├─ 6 Commit ──── hash of this run's calls → Memo transaction on Solana devnet (before outcomes exist)
+   ├─ 6 Commit ──── hash of this run's calls, signed with the agent's Solana key (+ devnet memo when funded)
    ├─ 7 Check back  Coingecko pools/multi: re-check every earlier call, count collapses per verdict
    └─ 8 Publish ─── docs/index.html (GitHub Pages), latest.json, Markdown brief, history, optional Telegram
 ```
@@ -49,7 +49,7 @@ For every token the agent reads Solana mainnet directly over JSON-RPC:
 - `getAccountInfo` (jsonParsed) on the mint: is the **mint authority** still live, is a **freeze authority** set, which token program owns it.
 - `getTokenLargestAccounts`: share of supply held by the 10 largest accounts. Public RPCs often refuse this call; the agent retries and then falls back to Coingecko's holder distribution, and labels which source it used.
 
-- **Pre-registration on Solana devnet:** every run writes its calls to `docs/calls/<run>.json` and puts the file's SHA-256 into a Memo program transaction, signed by the agent's own devnet key, before any outcome is known. `npm run verify` fetches the transaction and recomputes the hash. The transaction is built and signed with `node:crypto` alone (no SDK) in [`preregister.mjs`](preregister.mjs); its bytes match `@solana/web3.js` serialization exactly.
+- **Pre-registration with the agent's Solana key:** every run writes its calls to `docs/calls/<run>.json`, hashes the file (SHA-256) and signs the hash with the agent's own Solana (ed25519) key before any outcome is known. The signature is printed in the GitHub Actions log, which carries GitHub's timestamp. When the key holds devnet SOL, the same memo also goes into a Memo program transaction on Solana devnet. `npm run verify` checks the hash, the signature and, if present, the on-chain memo. Signing and transaction building use `node:crypto` alone (no SDK) in [`preregister.mjs`](preregister.mjs); the transaction bytes match `@solana/web3.js` serialization exactly.
 
 The on-chain result is compared with Coingecko's security fields. Matches and mismatches are shown per pool ("Coingecko ↔ Solana"), and the verdict always uses the on-chain value.
 
@@ -57,11 +57,11 @@ The on-chain result is compared with Coingecko's security fields. Matches and mi
 
 Each pool the agent judges is stored in `docs/tracked.json` with its verdict, liquidity and price at the time of the call. From two hours later on, every run re-checks those pools through `pools/multi`. A call counts as **collapsed** when liquidity fell by more than 80% or the price by more than 90%. The page shows, per verdict, how many calls were re-checked, how many collapsed and the median change. If the rules work, pools the agent dropped or put on watch collapse far more often than pools that passed.
 
-Because each call was committed on Solana before its outcome existed, this table cannot be tuned after the fact: anyone can check a run with
+Because each call was hashed and signed before its outcome existed, this table cannot be tuned after the fact: anyone can check a run with
 
 ```bash
 npm run verify                                   # the latest run
-node verify.mjs docs/calls/<run>.json <signature>  # any earlier run
+node verify.mjs <a saved latest.json>              # any earlier run (git history keeps every one)
 ```
 
 ![Track record table on the live page](docs/screenshots/track-record.png)
@@ -98,7 +98,7 @@ Open `docs/index.html` in a browser to see the brief. Settings are listed in [`.
 
 ## Run it 24/7
 
-The workflow in `.github/workflows/scout.yml` runs every two hours on GitHub Actions: it runs the offline test, runs the agent and commits the new brief, which GitHub Pages publishes. In a fork, add `COINGECKO_API_KEY` as a repository secret and `COINGECKO_PLAN` as a variable. Optional secrets: `SOLANA_RPC_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and `SOLANA_DEVNET_SECRET` (a devnet keypair as a JSON byte array, funded with free devnet SOL from faucet.solana.com) for the on-chain pre-registration. Without it the agent still publishes the calls file and its hash, and skips the memo. API keys are never committed.
+The workflow in `.github/workflows/scout.yml` runs every two hours on GitHub Actions: it runs the offline test, runs the agent and commits the new brief, which GitHub Pages publishes. In a fork, add `COINGECKO_API_KEY` as a repository secret and `COINGECKO_PLAN` as a variable. Optional secrets: `SOLANA_RPC_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and `SOLANA_DEVNET_SECRET` (a devnet keypair as a JSON byte array, funded with free devnet SOL from faucet.solana.com) for the on-chain pre-registration. Without it the agent still publishes the calls file and its hash, unsigned. API keys are never committed.
 
 ## Files
 

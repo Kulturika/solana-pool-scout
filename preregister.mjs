@@ -66,6 +66,11 @@ export function buildMemoTx(payer, blockhash, memo) {
   return { tx: Buffer.concat([Buffer.from(compactU16(1)), signature, message]), signature: b58encode(signature), message };
 }
 
+// Signs a message with the agent's key: verifiable with any ed25519 / Solana tool.
+export function signMessage(payer, message) {
+  return b58encode(sign(null, Buffer.from(message, 'utf8'), payer.privateKey));
+}
+
 export async function preregister({ rpcUrl, memo, secret, log = console.error }) {
   const call = async (method, params) => {
     const res = await fetch(rpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
@@ -76,21 +81,29 @@ export async function preregister({ rpcUrl, memo, secret, log = console.error })
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const payer = secret ? keypairFromSecret(secret) : newKeypair();
   const address = b58encode(payer.pub);
-  let balance = (await call('getBalance', [address, { commitment: 'confirmed' }])).value;
-  if (balance < 10000) {
-    const sig = await call('requestAirdrop', [address, 10_000_000]); // 0.01 devnet SOL, free
-    for (let i = 0; i < 20 && balance < 10000; i++) { await wait(1500); balance = (await call('getBalance', [address, { commitment: 'confirmed' }])).value; }
-    if (balance < 10000) throw new Error(`devnet airdrop ${sig} not confirmed in time`);
-  }
-  const { value: { blockhash } } = await call('getLatestBlockhash', [{ commitment: 'confirmed' }]);
-  const { tx, signature } = buildMemoTx(payer, blockhash, memo);
-  await call('sendTransaction', [tx.toString('base64'), { encoding: 'base64', preflightCommitment: 'confirmed' }]);
-  for (let i = 0; i < 20; i++) {
-    const st = (await call('getSignatureStatuses', [[signature]])).value[0];
-    if (st?.err) throw new Error(`memo transaction failed: ${JSON.stringify(st.err)}`);
-    if (st?.confirmationStatus === 'confirmed' || st?.confirmationStatus === 'finalized') break;
-    await wait(1500);
-  }
-  log(`Pre-registered on devnet: ${signature}`);
-  return { signature, signer: address, cluster: 'devnet', explorer: `https://explorer.solana.com/tx/${signature}?cluster=devnet` };
+  // Always: an ed25519 signature of the memo by the agent's Solana key, plus the CI run that logged it.
+  const out = { signer: address, memo, memoSignature: signMessage(payer, memo) };
+  const run = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : null;
+  if (run) { out.ciRun = run; console.log(`::notice title=Pool Scout pre-registration::${memo} signed by ${address}: ${out.memoSignature}`); }
+  // When the key holds devnet SOL, also write the memo on-chain.
+  try {
+    let balance = (await call('getBalance', [address, { commitment: 'confirmed' }])).value;
+    if (balance < 10000 && !secret) {
+      try { await call('requestAirdrop', [address, 10_000_000]); } catch (e) { throw new Error(`key is unfunded and ${e.message}`); }
+      for (let i = 0; i < 20 && balance < 10000; i++) { await wait(1500); balance = (await call('getBalance', [address, { commitment: 'confirmed' }])).value; }
+    }
+    if (balance < 10000) throw new Error(`devnet key ${address} holds no SOL yet`);
+    const { value: { blockhash } } = await call('getLatestBlockhash', [{ commitment: 'confirmed' }]);
+    const { tx, signature } = buildMemoTx(payer, blockhash, memo);
+    await call('sendTransaction', [tx.toString('base64'), { encoding: 'base64', preflightCommitment: 'confirmed' }]);
+    for (let i = 0; i < 20; i++) {
+      const st = (await call('getSignatureStatuses', [[signature]])).value[0];
+      if (st?.err) throw new Error(`memo transaction failed: ${JSON.stringify(st.err)}`);
+      if (st?.confirmationStatus === 'confirmed' || st?.confirmationStatus === 'finalized') break;
+      await wait(1500);
+    }
+    log(`Pre-registered on devnet: ${signature}`);
+    Object.assign(out, { signature, cluster: 'devnet', explorer: `https://explorer.solana.com/tx/${signature}?cluster=devnet` });
+  } catch (e) { out.onchainError = e.message; log(`On-chain memo skipped: ${e.message}`); }
+  return out;
 }
