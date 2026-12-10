@@ -246,6 +246,7 @@ const proofKind = (t) => (!t.proof ? null : typeof t.proof === 'object' ? t.proo
 // collapsed, negative only if both are valid and neither collapsed, else MISSING. Older calls keep v2-24h.
 const LABEL = { policy: 'v2.1-24h', atHours: 24, windowHours: 2 };
 const LEGACY_LABEL = 'v2-24h';
+const HEADLINE_MIN = 10; // labeled calls per group before the headline rate is shown
 
 function change(from, to) { return from > 0 && to != null ? ((to - from) / from) * 100 : null; }
 
@@ -361,10 +362,21 @@ async function updateTrackRecord(now, pools, proof) {
     return classMetrics({ tp: rows.filter((t) => flagged(t) && t.label[hitKey]).length, fp: rows.filter((t) => flagged(t) && !t.label[hitKey]).length,
       fn: rows.filter((t) => !flagged(t) && t.label[hitKey]).length, tn: rows.filter((t) => !flagged(t) && !t.label[hitKey]).length });
   };
+  // Headline: collapse rate of warned (watch/drop) vs passed calls, current decision policy, 24 h labels.
+  const res = current.filter((t) => t.label?.state === 'resolved');
+  const grp = (rows) => ({ labeled: rows.length, collapsed: rows.filter(pos).length, rate: rows.length ? rows.filter(pos).length / rows.length : null });
+  const warned = grp(res.filter(flagged)), passed = grp(res.filter((t) => !flagged(t)));
+  const enough = warned.labeled >= HEADLINE_MIN && passed.labeled >= HEADLINE_MIN;
+  const pctTxt = (r) => `${Math.round(r * 100)}%`;
+  const headline = { policy: DECISION_POLICY, labelPolicy: LABEL.policy, minPerGroup: HEADLINE_MIN, warned, passed, enough, asOf: now.toISOString(),
+    ratio: enough && passed.rate > 0 ? warned.rate / passed.rate : null,
+    text: enough
+      ? `Warned pools (watch/drop) collapsed in ${pctTxt(warned.rate)} of cases, passed pools in ${pctTxt(passed.rate)}${passed.rate > 0 ? ` (${(warned.rate / passed.rate).toFixed(1)}x)` : ''}; n = ${warned.labeled}/${passed.labeled}, 24 h, policy ${DECISION_POLICY}`
+      : `Not enough data yet: n = ${warned.labeled}/${passed.labeled} labeled calls (warned/passed) under policy ${DECISION_POLICY}; the headline appears at ${HEADLINE_MIN} per group` };
   const metricsByEndpoint = { liquidity: endpoint('liqValid', 'liqCollapsed'), price: endpoint('priceValid', 'priceCollapsed') };
   const recentCollapses = all.filter((t) => t.label?.state === 'resolved' && (t.label.liqCollapsed || t.label.priceCollapsed)).sort((a, b) => new Date(b.label.at) - new Date(a.label.at)).slice(0, 5)
     .map((t) => ({ symbol: t.symbol, verdict: t.verdict, at: t.at, liqChange: t.label.liqChange, priceChange: t.label.priceChange, link: t.link }));
-  return { labelPolicy: LABEL.policy, decisionPolicy: DECISION_POLICY, metrics, metricsByPolicy, metricsByEndpoint,
+  return { labelPolicy: LABEL.policy, decisionPolicy: DECISION_POLICY, headline, metrics, metricsByPolicy, metricsByEndpoint,
     preregistered: all.filter((t) => t.proof).length, proofs: { onchain: all.filter((t) => proofKind(t) === 'onchain').length, signed: all.filter((t) => proofKind(t) === 'signed').length },
     total: all.length, since: all.reduce((m, t) => (t.at < m ? t.at : m), now.toISOString()), rechecked, byVerdict, recentCollapses,
     rule: `Each call is labeled once, from the re-check closest to ${LABEL.atHours} h inside ${LABEL.atHours} h ± ${LABEL.windowHours} h, and the label is then frozen (policy ${LABEL.policy}). Liquidity collapse means liquidity fell by more than ${TRACK.collapseLiqPct}%, price collapse that the price fell by more than ${TRACK.collapsePricePct}%. From decision policy ${DECISION_POLICY} on, each endpoint needs a valid baseline and measurement: a call is a collapse if a valid endpoint collapsed, a non-collapse only if both endpoints are valid and held, otherwise MISSING. A pool that could not be fetched in its window is MISSING and counts as neither` };
@@ -392,8 +404,9 @@ async function main() {
     catch (e) { prereg.error = e.message; console.error(`Pre-registration skipped: ${e.message}`); }
     if (!process.env.SOLANA_DEVNET_SECRET) delete prereg.memoSignature; // an ephemeral key proves nothing
   }
+  const status = { discovery: 'ok', sign: !PREREGISTER ? 'skipped' : prereg.memoSignature ? 'ok' : 'failed', onchain: prereg.onchainStatus || 'skipped', track: 'ok' };
   let track = null;
-  try { track = await updateTrackRecord(now, pools, prereg.signature ? { kind: 'onchain', ref: prereg.explorer } : prereg.memoSignature ? { kind: 'signed', ref: prereg.ciRun || prereg.file } : null); } catch (e) { console.error(`Track record skipped: ${e.message}`); }
+  try { track = await updateTrackRecord(now, pools, prereg.signature ? { kind: 'onchain', ref: prereg.explorer } : prereg.memoSignature ? { kind: 'signed', ref: prereg.ciRun || prereg.file } : null); } catch (e) { status.track = 'failed'; status.trackError = e.message; console.error(`Track record failed: ${e.message}`); }
   const checks = pools.flatMap((p) => Object.values(p.crossCheck || {}));
   const summary = {
     generatedAt: now.toISOString(),
@@ -404,6 +417,7 @@ async function main() {
     calls: { coingecko: cgCalls, solanaRpc: rpcCalls },
     attribution: ATTRIBUTION,
     preregistration: prereg,
+    status,
   };
   await mkdir(`${OUT}/briefs`, { recursive: true });
   await writeFile(`${OUT}/latest.json`, JSON.stringify({ ...summary, trackRecord: track, pools }, null, 2));
@@ -413,6 +427,8 @@ async function main() {
   await updateHistory(summary);
   if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) await sendTelegram(summary, pools, track).catch((e) => console.error(`Telegram failed: ${e.message}`));
   console.log(md);
+  // Published, but a failed track record must not look like a healthy run: the workflow fails after publishing.
+  if (status.track === 'failed') console.error('::error title=Pool Scout::Track record failed; the brief was published without it.');
 }
 
 const rate = (k, n) => (n ? `${Math.round((k / n) * 100)}% (${k}/${n})` : 'NA (0 labeled)');
@@ -474,12 +490,12 @@ ${metricsHtml(track.metrics)}
 ${track.recentCollapses.length ? `<p class="sub">Recent collapses (24 h labels): ${track.recentCollapses.map((c) => `<a href="${c.link}">${esc(c.symbol)}</a> (called ${c.verdict}, liquidity ${signedPct(c.liqChange)})`).join(' · ')}</p>` : ''}` : '';
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pool Scout: Solana pool risk brief</title>
 <meta name="description" content="An autonomous agent that screens new and trending Solana pools with Coingecko onchain data, verifies token authorities on Solana and tracks how its own calls held up.">
-<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#0f1115;color:#e7e9ee;max-width:1400px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 4px}p{color:#aab;max-width:900px}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{padding:8px 10px;border-bottom:1px solid #262a33;text-align:left;vertical-align:top}th{font-size:12px;text-transform:uppercase;color:#889}a{color:#8ab4ff}.sub{font-size:12px;color:#889}.v{padding:2px 8px;border-radius:10px;font-size:12px}.passes .v{background:#1f4d2e}.watch .v{background:#5a4a12}.drop .v{background:#5a1c1c}.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.card{background:#171a21;padding:12px 16px;border-radius:8px;min-width:110px}.card b{font-size:22px;display:block}.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}.how div{background:#171a21;border-radius:8px;padding:12px 14px;font-size:14px;color:#c5c9d3}.how b{color:#e7e9ee;display:block;margin-bottom:2px}.bad{color:#ff9a8a}.f-high{color:#ffb4a8}.f-info{color:#9aa3b5}.tr{max-width:1100px}.proof{background:#14202e;border:1px solid #24405e;border-radius:8px;padding:10px 14px;color:#c9d7ea;max-width:none}code{font-size:13px}footer{margin-top:28px;font-size:14px;color:#889}.stale-warn{color:#ffd27a}.stale-bad{color:#ff8a7a;font-weight:600}.cg{font-weight:600}</style></head><body>
-<h1>Pool Scout</h1><p>An autonomous agent that screens the newest and trending Solana pools every ${RUN_EVERY_HOURS === 1 ? 'hour' : `${RUN_EVERY_HOURS} hours`}, verifies each token directly on Solana, drops obvious risks, and then checks back later to measure how its own calls held up. Every number links to the data behind it.</p>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#0f1115;color:#e7e9ee;max-width:1400px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 4px}p{color:#aab;max-width:900px}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{padding:8px 10px;border-bottom:1px solid #262a33;text-align:left;vertical-align:top}th{font-size:12px;text-transform:uppercase;color:#889}a{color:#8ab4ff}.sub{font-size:12px;color:#889}.v{padding:2px 8px;border-radius:10px;font-size:12px}.passes .v{background:#1f4d2e}.watch .v{background:#5a4a12}.drop .v{background:#5a1c1c}.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.card{background:#171a21;padding:12px 16px;border-radius:8px;min-width:110px}.card b{font-size:22px;display:block}.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}.how div{background:#171a21;border-radius:8px;padding:12px 14px;font-size:14px;color:#c5c9d3}.how b{color:#e7e9ee;display:block;margin-bottom:2px}.bad{color:#ff9a8a}.f-high{color:#ffb4a8}.f-info{color:#9aa3b5}.tr{max-width:1100px}.proof{background:#14202e;border:1px solid #24405e;border-radius:8px;padding:10px 14px;color:#c9d7ea;max-width:none}code{font-size:13px}.tag{font-size:17px;color:#e7e9ee;margin:0 0 8px}.headline{background:#171a21;border-left:4px solid #8ab4ff;padding:10px 14px;color:#e7e9ee;font-size:16px;max-width:none}.headline.wait{border-color:#666;color:#aab}.headline.bad{border-color:#ff8a7a}footer{margin-top:28px;font-size:14px;color:#889}.stale-warn{color:#ffd27a}.stale-bad{color:#ff8a7a;font-weight:600}.cg{font-weight:600}</style></head><body>
+<h1>Pool Scout</h1><p class="tag">The agent that proves its own track record: every call is signed before its outcome exists, then scored 24 h later.</p><p class="sub">Beyond a new-pool scanner: it scores every call again after 24 h and publishes the result, cross-checks Coingecko's security data against Solana mainnet, and signs its calls before the outcome is known.</p>${track?.headline ? `<p class="headline${track.headline.enough ? '' : ' wait'}">${esc(track.headline.text)} · as of ${track.headline.asOf.slice(0, 16).replace('T', ' ')} UTC</p>` : ''}${s.status?.track === 'failed' ? '<p class="headline bad">Track record could not be updated in this run.</p>' : ''}<p>An autonomous agent that screens the newest and trending Solana pools every ${RUN_EVERY_HOURS === 1 ? 'hour' : `${RUN_EVERY_HOURS} hours`}, verifies each token directly on Solana, drops obvious risks, and then checks back later to measure how its own calls held up. Every number links to the data behind it.</p>
 <p class="sub"><span id="age" data-at="${s.generatedAt}"></span>Last run: ${s.generatedAt.slice(0, 16).replace('T', ' ')} UTC · next run around ${s.nextRunApprox.slice(11, 16)} UTC · ${s.calls.coingecko} Coingecko calls, ${s.calls.solanaRpc} Solana RPC calls · <a href="${briefPath}">this run's brief</a></p>
 <div class="cards"><div class="card"><b>${s.counts.screened}</b>screened</div><div class="card"><b>${s.counts.passes}</b>pass</div><div class="card"><b>${s.counts.watch}</b>watch</div><div class="card"><b>${s.counts.drop}</b>dropped</div>${s.crossCheck.compared ? `<div class="card"><b>${s.crossCheck.agree}/${s.crossCheck.compared}</b>Coingecko ↔ Solana match</div>` : ''}</div>
 ${proofHtml(s.preregistration)}
-<div class="how"><div><b>1 · Discover</b>Newest, fresh-and-active (megafilter) and trending Solana pools from the Coingecko onchain API.</div><div><b>2 · Verify</b>Reads each mint account on Solana mainnet (mint and freeze authority, top 10 holders) and checks fresh pools' recent trades: can wallets actually sell?</div><div><b>3 · Cross-check</b>Compares Coingecko's security data with the chain. On a mismatch, the chain wins.</div><div><b>4 · Judge</b>Fixed, public rules sort each pool into pass, watch or drop, with a sourced reason per flag.</div><div><b>5 · Commit</b>Hashes and signs its calls with its Solana key before the outcome is known, and writes the hash to Solana devnet.</div><div><b>6 · Check back</b>Re-checks every judged pool later and publishes how many collapsed, per verdict.</div></div>
+<div class="how"><div><b>1 · Discover</b>Newest, fresh-and-active (megafilter) and trending Solana pools from the Coingecko onchain API.</div><div><b>2 · Verify</b>Reads each mint account on Solana mainnet (mint and freeze authority, top 10 holders) and checks fresh pools' recent trades: can wallets actually sell?</div><div><b>3 · Cross-check</b>Compares Coingecko's security data with the chain. On a mismatch, the chain wins.</div><div><b>4 · Judge</b>Fixed, public rules sort each pool into pass, watch or drop, with a sourced reason per flag.</div><div><b>5 · Commit</b>Hashes and ed25519-signs every run's calls with its Solana key before the outcome is known (<a href="https://github.com/Kulturika/solana-pool-scout/tree/main/docs/calls">docs/calls</a>, check with <code>npm run verify</code>). ${s.preregistration?.signature ? 'This run is also anchored on Solana devnet.' : 'Devnet anchoring switches on once the key holds devnet SOL; it does not yet.'}</div><div><b>6 · Check back</b>Re-checks every judged pool later and publishes how many collapsed, per verdict.</div></div>
 <h2>This run</h2>
 <table><thead><tr><th>Token</th><th>Liquidity</th><th>1h buys / sells</th><th>Mint authority</th><th>Top 10 hold</th><th>Coingecko ↔ Solana</th><th>Verdict</th><th>Reasons (each links to its data)</th></tr></thead><tbody>${rows}</tbody></table>
 ${trackHtml}
