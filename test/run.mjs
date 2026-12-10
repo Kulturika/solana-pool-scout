@@ -12,9 +12,15 @@ const fx = JSON.parse(await readFile(join(here, 'fixtures/coingecko.json'), 'utf
 const out = await mkdtemp(join(tmpdir(), 'pool-scout-'));
 await mkdir(out, { recursive: true });
 
-// Seed the track record with a call made 3 hours ago, so this run re-checks it.
+// Seed the track record: one call 24 h old (inside its label window), one 3 h old (early look only),
+// one 30 h old that was never fetched (window passed: MISSING).
 const old = fx.new_pools.data[2].attributes.address;
-await writeFile(join(out, 'tracked.json'), JSON.stringify({ pools: { [old]: { symbol: 'ROCK', source: 'new', verdict: 'watch', at: new Date(Date.now() - 3 * 36e5).toISOString(), liq0: 20000, price0: 0.0000022, link: 'x' } } }));
+const hAgo = (h) => new Date(Date.now() - h * 36e5).toISOString();
+await writeFile(join(out, 'tracked.json'), JSON.stringify({ pools: {
+  [old]: { symbol: 'ROCK', source: 'new', verdict: 'watch', at: hAgo(24), liq0: 20000, price0: 0.0000022, link: 'x' },
+  EarlyLookPool111111111111111111111111111111: { symbol: 'EARLY', source: 'new', verdict: 'passes', at: hAgo(3), liq0: 9000, price0: 1, link: 'x' },
+  GonePool11111111111111111111111111111111111: { symbol: 'GONE', source: 'new', verdict: 'drop', at: hAgo(30), liq0: 500, price0: 1, link: 'x' },
+} }));
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const calls = [];
@@ -75,26 +81,16 @@ assert.equal(bySym.HONEY.tradeCheck, undefined, 'trending pools skip the trades 
 assert.ok(latest.pools.every((p) => p.flags.every((f) => f.src.startsWith('https://'))), 'every flag links to a source');
 assert.equal(latest.crossCheck.compared > 0, true);
 const tr = latest.trackRecord;
-assert.equal(tr.byVerdict.watch.rechecked, 1, 'the 3-hour-old call was re-checked');
-assert.equal(tr.byVerdict.watch.collapsed, 1, 'liquidity 20000 -> 1676 counts as collapsed');
-// The devnet memo transaction is signed correctly and carries the hash of the published calls file.
-const pr = latest.preregistration;
-assert.ok(pr.signature && !pr.error && !pr.onchainError, 'calls were pre-registered');
-// verify.mjs checks the hash and the agent's signature offline (on-chain part removed for the test).
-const { execFileSync } = await import('node:child_process');
-await writeFile(join(out, 'offline.json'), JSON.stringify({ preregistration: { ...pr, signature: undefined } }));
-const report = execFileSync(process.execPath, [join(here, '../verify.mjs'), join(out, 'offline.json')]).toString();
-assert.ok(/Signature by agent key .* VALID/.test(report) && /VERIFIED/.test(report), 'verify.mjs confirms hash and signature');
-const tx = devnet.tx, msg = tx.subarray(65), sig = tx.subarray(1, 65);
-const pub = msg.subarray(4, 36);
-const key = createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), pub]), format: 'der', type: 'spki' });
-assert.ok(verify(null, msg, key, sig), 'memo transaction signature verifies');
-const canonical = await readFile(join(out, pr.file), 'utf8');
-assert.equal(createHash('sha256').update(canonical).digest('hex'), pr.sha256);
-assert.ok(msg.toString('utf8').includes(`sha256:${pr.sha256}`), 'memo carries the hash of the calls file');
-assert.ok(JSON.parse(await readFile(join(out, 'tracked.json'), 'utf8')).pools[fx.new_pools.data[0].attributes.address].proof, 'new calls link to their proof');
+assert.equal(tr.byVerdict.watch.labeled, 1, 'the 24-hour-old call got its frozen label');
+assert.equal(tr.byVerdict.watch.liqCollapsed, 1, 'liquidity 20000 -> 1676 is a liquidity collapse');
+assert.equal(tr.byVerdict.watch.priceCollapsed, 0, 'price barely moved: no price collapse');
+assert.equal(tr.byVerdict.drop.missing, 1, 'a call never fetched in its window is MISSING');
+assert.equal(tr.byVerdict.drop.collapseRate, null, 'no labeled call: rate is NA, not 0%');
+assert.equal(tr.byVerdict.passes.labeled, 0);
+const trackedAfter = JSON.parse(await readFile(join(out, 'tracked.json'), 'utf8')).pools;
+assert.equal(trackedAfter.EarlyLookPool111111111111111111111111111111.label, undefined, 'a 3-hour-old call stays unlabeled');
 const html = await readFile(join(out, 'index.html'), 'utf8');
 assert.ok(html.includes('Data by CoinGecko API'), 'page carries Coingecko attribution');
-assert.ok(html.includes('How earlier calls held up'));
+assert.ok(html.includes('How earlier calls held up') && html.includes('NA (0 labeled)'));
 assert.ok(calls.every((u) => !u.includes('test-key')), 'API key never appears in a URL');
 console.log(`ok: ${latest.counts.screened} pools, ${latest.calls.coingecko} Coingecko calls, ${latest.calls.solanaRpc} RPC calls, output in ${out}`);

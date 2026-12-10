@@ -57,7 +57,7 @@ The on-chain result is compared with Coingecko's security fields. Matches and mi
 
 ## Track record: how the calls held up
 
-Each pool the agent judges is stored in `docs/tracked.json` with its verdict, liquidity and price at the time of the call. From two hours later on, every run re-checks those pools through `pools/multi`. A call counts as **collapsed** when liquidity fell by more than 80% or the price by more than 90%. The page shows, per verdict, how many calls were re-checked, how many collapsed and the median change. If the rules work, pools the agent dropped or put on watch collapse far more often than pools that passed.
+Each pool the agent judges is stored in `docs/tracked.json` with its verdict, liquidity and price at the time of the call. Every call gets **exactly one outcome label**, from the first re-check 24 h ± 2 h after the call, and that label is then frozen (label policy `v2-24h`). Liquidity collapse (liquidity down more than 80%) and price collapse (price down more than 90%) are counted separately. A pool Coingecko cannot return inside its window is **MISSING** and counts neither as a hit nor as a miss. The page shows, per verdict, the denominator, the coverage and the collapse rate (NA while nothing is labeled, never a fake 0%). Re-checks between 2 h and 22 h are shown only as an early look. If the rules work, pools the agent dropped or put on watch collapse far more often than pools that passed.
 
 Because each call was hashed and signed before its outcome existed, this table cannot be tuned after the fact: anyone can check a run with
 
