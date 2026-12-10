@@ -136,13 +136,26 @@ function assess(p) {
 
 async function screenPools(now) {
   // Two sources: the newest pools (catch risks early) and trending pools (what people are actually buying).
+  // Sources: the newest pools (catch risks early), trending pools (what people buy) and, with an
+  // Analyst/Pro key, the megafilter's fresh pools that already have real liquidity and trading.
   const fresh = await cg('/networks/solana/new_pools?include=base_token,dex&page=1');
   await sleep(CG_PAUSE_MS);
   const trending = await cg('/networks/solana/trending_pools?include=base_token,dex&page=1');
-  const tokens = Object.fromEntries([...(fresh.included || []), ...(trending.included || [])].filter((i) => i.type === 'token').map((t) => [t.id, t.attributes]));
-  const half = Math.ceil(MAX_POOLS / 2);
+  let active = { data: [], included: [] };
+  if (CG_PLAN === 'pro' && process.env.MEGAFILTER !== '0') {
+    try {
+      await sleep(CG_PAUSE_MS);
+      active = await cg(`/pools/megafilter?networks=solana&include=base_token,dex&sort=h1_trending&pool_created_hour_max=24&reserve_in_usd_min=${RULES.minLiquidityUsd}&tx_count_min=50&tx_count_duration=1h`);
+    } catch (e) { console.error(`Megafilter skipped: ${e.message}`); }
+  }
+  const tokens = Object.fromEntries([...(fresh.included || []), ...(trending.included || []), ...(active.included || [])].filter((i) => i.type === 'token').map((t) => [t.id, t.attributes]));
+  const share = active.data?.length ? Math.ceil(MAX_POOLS / 3) : Math.ceil(MAX_POOLS / 2);
   const seen = new Set();
-  const candidates = [...fresh.data.slice(0, half).map((d) => ({ ...d, source: 'new' })), ...trending.data.slice(0, MAX_POOLS - half).map((d) => ({ ...d, source: 'trending' }))].filter((d) => !seen.has(d.id) && seen.add(d.id));
+  const candidates = [
+    ...fresh.data.slice(0, share).map((d) => ({ ...d, source: 'new' })),
+    ...(active.data || []).slice(0, share).map((d) => ({ ...d, source: 'fresh-active' })),
+    ...trending.data.slice(0, MAX_POOLS - share * (active.data?.length ? 2 : 1)).map((d) => ({ ...d, source: 'trending' })),
+  ].filter((d) => !seen.has(d.id) && seen.add(d.id));
   const pools = [];
   for (const pool of candidates) {
     const a = pool.attributes;
@@ -180,7 +193,7 @@ async function screenPools(now) {
       } catch (e) { p.tokenInfoError = e.message; }
     }
     // For fresh pools, check the actual trades: can holders sell, and is the developer dumping?
-    if (pool.source === 'new' && CG_KEY && (p.buys1h || p.sells1h)) {
+    if ((pool.source === 'new' || pool.source === 'fresh-active') && CG_KEY && (p.buys1h || p.sells1h)) {
       try { await sleep(CG_PAUSE_MS); p.tradeCheck = analyzeTrades((await cg(`/networks/solana/pools/${a.address}/trades`)).data || [], p.developer); }
       catch (e) { p.tradesError = e.message; }
     }
@@ -351,7 +364,7 @@ ${track.recentCollapses.length ? `<p class="sub">Recent collapses: ${track.recen
 <p class="sub">Last run: ${s.generatedAt.slice(0, 16).replace('T', ' ')} UTC · next run around ${s.nextRunApprox.slice(11, 16)} UTC · ${s.calls.coingecko} Coingecko calls, ${s.calls.solanaRpc} Solana RPC calls · <a href="${briefPath}">this run's brief</a></p>
 <div class="cards"><div class="card"><b>${s.counts.screened}</b>screened</div><div class="card"><b>${s.counts.passes}</b>pass</div><div class="card"><b>${s.counts.watch}</b>watch</div><div class="card"><b>${s.counts.drop}</b>dropped</div>${s.crossCheck.compared ? `<div class="card"><b>${s.crossCheck.agree}/${s.crossCheck.compared}</b>Coingecko ↔ Solana match</div>` : ''}</div>
 ${proofHtml(s.preregistration)}
-<div class="how"><div><b>1 · Discover</b>Newest and trending Solana pools from the Coingecko onchain API.</div><div><b>2 · Verify</b>Reads each mint account on Solana mainnet (mint and freeze authority, top 10 holders) and checks fresh pools' recent trades: can wallets actually sell?</div><div><b>3 · Cross-check</b>Compares Coingecko's security data with the chain. On a mismatch, the chain wins.</div><div><b>4 · Judge</b>Fixed, public rules sort each pool into pass, watch or drop, with a sourced reason per flag.</div><div><b>5 · Commit</b>Hashes and signs its calls with its Solana key before the outcome is known, and writes the hash to Solana devnet.</div><div><b>6 · Check back</b>Re-checks every judged pool later and publishes how many collapsed, per verdict.</div></div>
+<div class="how"><div><b>1 · Discover</b>Newest, fresh-and-active (megafilter) and trending Solana pools from the Coingecko onchain API.</div><div><b>2 · Verify</b>Reads each mint account on Solana mainnet (mint and freeze authority, top 10 holders) and checks fresh pools' recent trades: can wallets actually sell?</div><div><b>3 · Cross-check</b>Compares Coingecko's security data with the chain. On a mismatch, the chain wins.</div><div><b>4 · Judge</b>Fixed, public rules sort each pool into pass, watch or drop, with a sourced reason per flag.</div><div><b>5 · Commit</b>Hashes and signs its calls with its Solana key before the outcome is known, and writes the hash to Solana devnet.</div><div><b>6 · Check back</b>Re-checks every judged pool later and publishes how many collapsed, per verdict.</div></div>
 <h2>This run</h2>
 <table><thead><tr><th>Token</th><th>Liquidity</th><th>1h buys / sells</th><th>Mint authority</th><th>Top 10 hold</th><th>Coingecko ↔ Solana</th><th>Verdict</th><th>Reasons (each links to its data)</th></tr></thead><tbody>${rows}</tbody></table>
 ${trackHtml}

@@ -17,7 +17,7 @@ Solana traders and community moderators who see dozens of new pools a day and ne
 ```
 GitHub Actions (every 2 h)
    │
-   ├─ 1 Discover ── Coingecko onchain API: new_pools + trending_pools (Solana)
+   ├─ 1 Discover ── Coingecko onchain API: new_pools + megafilter (fresh, active) + trending_pools
    ├─ 2 Enrich ──── Coingecko token info: trust score, holders, security fields
    ├─ 3 Verify ──── Solana mainnet RPC: mint account, largest token accounts
    ├─ 4 Cross-check Coingecko security data vs. the chain (the chain wins)
@@ -37,6 +37,7 @@ Coingecko's onchain API is the agent's eyes: it finds the pools, supplies the ma
 | --- | --- |
 | `GET /onchain/networks/solana/new_pools?include=base_token,dex` | The newest Solana pools, with token and DEX in the same call |
 | `GET /onchain/networks/solana/trending_pools?include=base_token,dex` | Pools people are actually trading right now |
+| `GET /onchain/pools/megafilter?networks=solana&pool_created_hour_max=24&reserve_in_usd_min=…&tx_count_min=50` | With an Analyst/Pro key: fresh pools (under 24 h) that already have real liquidity and trading, sorted by 1 h trend |
 | `GET /onchain/networks/solana/tokens/{address}/info` | GeckoTerminal trust score, holder count and top-10 share, `mint_authority`, `freeze_authority`, `is_honeypot`, developer holding, launchpad status |
 | `GET /onchain/networks/solana/pools/{address}/trades` | For fresh pools, up to 300 recent trades: did any wallet manage to sell, how many distinct sellers, is the developer wallet dumping |
 | `GET /onchain/networks/solana/pools/multi/{addresses}` | Liquidity and price of up to 30 earlier calls per request, for the track record |

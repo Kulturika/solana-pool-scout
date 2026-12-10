@@ -26,6 +26,7 @@ globalThis.fetch = async (url, opts = {}) => {
   if (url.includes('coingecko.com') && !switched) { switched = true; return new Response('{"status":{"error_code":10011}}', { status: 400 }); }
   if (url.includes('/networks/solana/new_pools')) return json(fx.new_pools);
   if (url.includes('/networks/solana/trending_pools')) return json(fx.trending_pools);
+  if (url.includes('/pools/megafilter')) return json(fx.megafilter);
   if (url.includes('/pools/multi/')) return json(fx.pools_multi);
   const tr = url.match(/\/pools\/([^/]+)\/trades/);
   if (tr) return json(fx.trades[tr[1]] || { data: [] });
@@ -61,7 +62,8 @@ const latest = JSON.parse(await readFile(join(out, 'latest.json'), 'utf8'));
 const bySym = Object.fromEntries(latest.pools.map((p) => [p.symbol, p]));
 assert.equal(latest.dataPlan, 'pro', 'a key refused on the Demo host is retried on the Pro host');
 assert.ok(calls.some((u) => u.startsWith('https://pro-api.coingecko.com')));
-assert.equal(latest.counts.screened, 4, 'screens new + trending pools, deduplicated');
+assert.ok(latest.pools.some((p) => p.source === 'fresh-active'), 'megafilter pools are screened on the Pro plan');
+assert.equal(latest.counts.screened, 5, 'screens new + trending pools, deduplicated');
 assert.equal(bySym.BPCATE.verdict, 'watch', 'thin/unknown liquidity puts a pool on watch');
 assert.equal(bySym.Togi.verdict, 'drop', 'live mint authority on chain drops the pool');
 assert.ok(bySym.Togi.flags.some((f) => f.level === 'info' && /disagree/.test(f.text)), 'Coingecko/Solana mismatch is reported');
