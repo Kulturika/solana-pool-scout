@@ -4,9 +4,12 @@
   "description": "Autonomous agent that screens new and trending Solana pools with Coingecko onchain data, verifies tokens on Solana and tracks how its calls held up.",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=20.6" },
+  "engines": {
+    "node": ">=20.6"
+  },
   "scripts": {
     "start": "node --env-file=.env scout.mjs",
-    "test": "node test/run.mjs"
+    "test": "node test/run.mjs",
+    "verify": "node verify.mjs"
   }
 }
