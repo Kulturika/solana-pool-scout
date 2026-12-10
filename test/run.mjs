@@ -110,7 +110,7 @@ assert.equal(cand('V21BothNull111111111111111111111111111111111').state, 'missin
 assert.ok(tr.metricsByPolicy.v1 && tr.metricsByPolicy.v3 && tr.decisionPolicy === 'v3', 'metrics are kept per decision policy');
 assert.ok(tr.metricsByEndpoint.liquidity && tr.metricsByEndpoint.price, 'one matrix per endpoint');
 // Calls file: unique per run, and never overwritten with other bytes.
-assert.match(latest.preregistration.file, /^calls\/\d{4}-\d{2}-\d{2}T\d{6}Z\.json$/);
+assert.match(latest.preregistration.file, /^calls\/\d{4}-\d{2}-\d{2}T\d{6}Z(-r\d+-\d+)?\.json$/);
 assert.ok(latest.preregistration.memo.startsWith('pool-scout policy:v3 '), 'memo names the decision policy');
 assert.equal(latest.preregistration.onchainStatus, 'CONFIRMED');
 assert.ok(tr.proofs.onchain >= 1, 'confirmed devnet memo counts as on-chain proof');
