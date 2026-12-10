@@ -1,6 +1,6 @@
 # Pool Scout
 
-An autonomous agent that screens the newest and trending Solana pools every two hours, verifies each token directly on Solana, drops obvious risks, and then **checks back later to measure how its own calls held up**. Every number in its brief links to the data behind it.
+An autonomous agent that screens the newest and trending Solana pools every hour, verifies each token directly on Solana, drops obvious risks, and then **checks back later to measure how its own calls held up**. Every number in its brief links to the data behind it.
 
 **Live brief:** https://kulturika.github.io/solana-pool-scout/ · **Demo video:** https://youtu.be/k-IuE2OpvBw
 
@@ -15,7 +15,7 @@ Solana traders and community moderators who see dozens of new pools a day and ne
 ## How it works
 
 ```
-GitHub Actions (every 2 h)
+GitHub Actions (every hour)
    │
    ├─ 1 Discover ── Coingecko onchain API: new_pools + megafilter (fresh, active) + trending_pools
    ├─ 2 Enrich ──── Coingecko token info: trust score, holders, security fields
@@ -42,7 +42,7 @@ Coingecko's onchain API is the agent's eyes: it finds the pools, supplies the ma
 | `GET /onchain/networks/solana/pools/{address}/trades` | For fresh pools, up to 300 recent trades: did any wallet manage to sell, how many distinct sellers, is the developer wallet dumping |
 | `GET /onchain/networks/solana/pools/multi/{addresses}` | Liquidity and price of up to 30 earlier calls per request, for the track record |
 
-About 35 calls per run, 12 runs a day: well inside the free Demo plan. Data is credited as "Data by CoinGecko API" on the page, in every brief and in the Telegram post.
+About 35–40 calls per run, 24 runs a day: about 1,000 calls a day, inside the Analyst plan (the Demo plan allows 10,000 a month, so set RUN_EVERY_HOURS and the cron to 2 there). Data is credited as "Data by CoinGecko API" on the page, in every brief and in the Telegram post.
 
 ## How Solana is used
 
@@ -101,7 +101,7 @@ Open `docs/index.html` in a browser to see the brief. Settings are listed in [`.
 
 ## Run it 24/7
 
-The workflow in `.github/workflows/scout.yml` runs every two hours on GitHub Actions: it runs the offline test, runs the agent and commits the new brief, which GitHub Pages publishes. In a fork, add `COINGECKO_API_KEY` as a repository secret and `COINGECKO_PLAN` as a variable. Optional secrets: `SOLANA_RPC_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and `SOLANA_DEVNET_SECRET` (a devnet keypair as a JSON byte array, funded with free devnet SOL from faucet.solana.com) for the on-chain pre-registration. Without it the agent still publishes the calls file and its hash, unsigned. API keys are never committed.
+The workflow in `.github/workflows/scout.yml` runs every hour on GitHub Actions (GitHub often delays scheduled runs, so hourly keeps every call's 22–26 h label window covered): it runs the offline test, runs the agent and commits the new brief, which GitHub Pages publishes. In a fork, add `COINGECKO_API_KEY` as a repository secret and `COINGECKO_PLAN` as a variable. Optional secrets: `SOLANA_RPC_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and `SOLANA_DEVNET_SECRET` (a devnet keypair as a JSON byte array, funded with free devnet SOL from faucet.solana.com) for the on-chain pre-registration. Without it the agent still publishes the calls file and its hash, unsigned. API keys are never committed.
 
 ## Files
 
