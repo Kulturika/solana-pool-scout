@@ -17,7 +17,7 @@ Solana traders and community moderators who see dozens of new pools a day and ne
 ```
 GitHub Actions (every 2 h)
    │
-   ├─ 1 Discover ── Coingecko onchain API: new_pools + trending_pools (Solana)
+   ├─ 1 Discover ── Coingecko onchain API: new_pools + megafilter (fresh, active) + trending_pools
    ├─ 2 Enrich ──── Coingecko token info: trust score, holders, security fields
    ├─ 3 Verify ──── Solana mainnet RPC: mint account, largest token accounts
    ├─ 4 Cross-check Coingecko security data vs. the chain (the chain wins)
@@ -37,10 +37,12 @@ Coingecko's onchain API is the agent's eyes: it finds the pools, supplies the ma
 | --- | --- |
 | `GET /onchain/networks/solana/new_pools?include=base_token,dex` | The newest Solana pools, with token and DEX in the same call |
 | `GET /onchain/networks/solana/trending_pools?include=base_token,dex` | Pools people are actually trading right now |
+| `GET /onchain/pools/megafilter?networks=solana&pool_created_hour_max=24&reserve_in_usd_min=…&tx_count_min=50` | With an Analyst/Pro key: fresh pools (under 24 h) that already have real liquidity and trading, sorted by 1 h trend |
 | `GET /onchain/networks/solana/tokens/{address}/info` | GeckoTerminal trust score, holder count and top-10 share, `mint_authority`, `freeze_authority`, `is_honeypot`, developer holding, launchpad status |
+| `GET /onchain/networks/solana/pools/{address}/trades` | For fresh pools, up to 300 recent trades: did any wallet manage to sell, how many distinct sellers, is the developer wallet dumping |
 | `GET /onchain/networks/solana/pools/multi/{addresses}` | Liquidity and price of up to 30 earlier calls per request, for the track record |
 
-About 25 calls per run, 12 runs a day: well inside the free Demo plan. Data is credited as "Data by CoinGecko API" on the page, in every brief and in the Telegram post.
+About 35 calls per run, 12 runs a day: well inside the free Demo plan. Data is credited as "Data by CoinGecko API" on the page, in every brief and in the Telegram post.
 
 ## How Solana is used
 
@@ -55,7 +57,7 @@ The on-chain result is compared with Coingecko's security fields. Matches and mi
 
 ## Track record: how the calls held up
 
-Each pool the agent judges is stored in `docs/tracked.json` with its verdict, liquidity and price at the time of the call. From two hours later on, every run re-checks those pools through `pools/multi`. A call counts as **collapsed** when liquidity fell by more than 80% or the price by more than 90%. The page shows, per verdict, how many calls were re-checked, how many collapsed and the median change. If the rules work, pools the agent dropped or put on watch collapse far more often than pools that passed.
+Each pool the agent judges is stored in `docs/tracked.json` with its verdict, liquidity and price at the time of the call. Every call gets **exactly one outcome label**: of the re-checks inside 24 h ± 2 h after the call, the one closest to 24 h counts (on a tie the earlier one), and once the window is over that label is frozen (label policy `v2-24h`). Liquidity collapse (liquidity down more than 80%) and price collapse (price down more than 90%) are counted separately. A pool Coingecko cannot return inside its window is **MISSING** and counts neither as a hit nor as a miss. The page shows, per verdict, the denominator, the coverage and the collapse rate (NA while nothing is labeled, never a fake 0%). Re-checks between 2 h and 22 h are shown only as an early look. Across all labeled calls the page also reports precision, recall, F1 and false-positive rate of "flagged" (watch or drop) against "collapsed", with coverage = labeled / due (calls not yet due stay out of the denominator) and NA wherever a value is undefined ([`metrics.mjs`](metrics.mjs)). If the rules work, pools the agent dropped or put on watch collapse far more often than pools that passed.
 
 Because each call was hashed and signed before its outcome existed, this table cannot be tuned after the fact: anyone can check a run with
 
@@ -73,10 +75,11 @@ node verify.mjs <a saved latest.json>              # any earlier run (git histor
 | Mint authority still live | high | Solana mint account |
 | Freeze authority set | high | Solana mint account |
 | Coingecko marks the token as a honeypot | high | Coingecko token info |
-| No sells in the last hour despite more than 5 buys | high | Coingecko pool transactions |
+| Not one sell among the last trades despite 10+ buys (fallback: no sells in 1 h despite 5+ buys) | high | Coingecko pool trades |
 | Liquidity below $5,000 or not reported | medium | Coingecko pool reserve |
 | Top 10 accounts hold more than 50% | medium | Solana largest accounts (Coingecko fallback) |
 | Developer wallet holds more than 20% | medium | Coingecko token info |
+| Developer wallet made more than half of recent sell volume | medium | Coingecko trades + token info |
 | GeckoTerminal trust score below 30 | medium | Coingecko token info |
 | Pool younger than 30 minutes | low | Coingecko pool creation time |
 | Coingecko and Solana disagree on an authority | info | both |
@@ -105,6 +108,7 @@ The workflow in `.github/workflows/scout.yml` runs every two hours on GitHub Act
 | Path | Content |
 | --- | --- |
 | `scout.mjs` | The agent (single file, no dependencies) |
+| `metrics.mjs` | Precision, recall, F1, false-positive rate and coverage for the track record |
 | `preregister.mjs`, `verify.mjs` | Devnet pre-registration of each run's calls, and its verifier |
 | `docs/calls/` | The exact calls of each run, as hashed on-chain |
 | `test/run.mjs`, `test/fixtures/` | Offline end-to-end test with recorded Coingecko and Solana responses |
@@ -118,4 +122,4 @@ The workflow in `.github/workflows/scout.yml` runs every two hours on GitHub Act
 
 Launchpad bonding-curve accounts can make holder concentration look high; the agent says so when Coingecko reports the token is still on its curve. The track record starts with the first run of this version and grows with every run. A pass is not a recommendation. Not financial advice.
 
-Data by [CoinGecko API](https://www.coingecko.com/en/api).
+Powered by [CoinGecko](https://www.coingecko.com/en/api). Data by CoinGecko API.
