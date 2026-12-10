@@ -536,4 +536,5 @@ async function sendTelegram(s, pools, track) {
   await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text, disable_web_page_preview: true }) });
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// Exported so tests can wait for the run to finish instead of sleeping.
+export const done = main().catch((e) => { console.error(e); process.exit(1); });

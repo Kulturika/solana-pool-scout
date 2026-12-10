@@ -75,8 +75,7 @@ Object.assign(process.env, { OUT_DIR: out, COINGECKO_API_KEY: 'test-key', COINGE
 delete process.env.TELEGRAM_BOT_TOKEN;
 const realLog = console.log; console.log = () => {};
 const origSetTimeout = globalThis.setTimeout; globalThis.setTimeout = (fn) => origSetTimeout(fn, 0); // skip retry waits
-await import('../scout.mjs');
-await new Promise((r) => origSetTimeout(r, 200));
+await (await import('../scout.mjs')).done;
 console.log = realLog;
 
 const latest = JSON.parse(await readFile(join(out, 'latest.json'), 'utf8'));
@@ -149,8 +148,7 @@ await writeFile(join(out, 'tracked.json'), '{"pools": {"broken');
 secondRun = true; process.env.COINGECKO_PLAN = 'pro';
 console.log = () => {}; const realErr = console.error; const errs = []; console.error = (...a) => errs.push(a.join(' '));
 await new Promise((r) => origSetTimeout(r, 1100)); // next second: a new calls file name
-await import('../scout.mjs?second');
-await new Promise((r) => origSetTimeout(r, 300));
+await (await import('../scout.mjs?second')).done;
 console.log = realLog; console.error = realErr;
 assert.equal(await readFile(join(out, 'tracked.json'), 'utf8'), '{"pools": {"broken', 'a damaged track record is never overwritten');
 assert.ok(errs.some((e) => /not valid JSON, refusing to overwrite/.test(e)), 'the damaged file is reported');
@@ -206,10 +204,10 @@ secondRun = false;
 Object.assign(process.env, { SCOUT_NOW: NOW.toISOString(), GITHUB_RUN_ID: '777', GITHUB_RUN_ATTEMPT: '2', GITHUB_SHA: 'abc123', GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'x/y' });
 calls.length = 0;
 console.log = () => {}; console.error = () => {};
-await import('../scout.mjs?third');
-await new Promise((r) => origSetTimeout(r, 300));
+await (await import('../scout.mjs?third')).done;
 console.log = realLog; console.error = realErr;
 const third = JSON.parse(await readFile(join(out, 'latest.json'), 'utf8'));
+assert.equal(third.status.track, 'ok', 'third run track error: ' + third.status.trackError);
 const t3 = JSON.parse(await readFile(join(out, 'tracked.json'), 'utf8')).pools;
 assert.equal(t3.CloserWins111111111111111111111111111111111.labelCandidate.offsetH, 0.5, 'the closer measurement wins even though it is incomplete');
 assert.equal(t3.CloserWins111111111111111111111111111111111.labelCandidate.state, 'missing');
@@ -237,8 +235,7 @@ await writeFile(join(out, 'tracked.json'), JSON.stringify({ pools: few }));
 multiMode = 'fail';
 process.env.GITHUB_RUN_ID = '778';
 console.log = () => {}; console.error = () => {};
-await import('../scout.mjs?fourth');
-await new Promise((r) => origSetTimeout(r, 300));
+await (await import('../scout.mjs?fourth')).done;
 console.log = realLog; console.error = realErr;
 const fourth = JSON.parse(await readFile(join(out, 'latest.json'), 'utf8'));
 assert.equal(fourth.status.track, 'degraded', 'failed re-check batches mark the track record degraded');
