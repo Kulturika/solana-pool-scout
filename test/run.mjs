@@ -108,6 +108,8 @@ assert.equal(cand('V21CrashNoPrice11111111111111111111111111111').liqCollapsed, 
 assert.equal(cand('V21CrashNoPrice11111111111111111111111111111').priceCollapsed, null, 'invalid endpoint is null, not false');
 assert.equal(cand('V21BothNull111111111111111111111111111111111').state, 'missing', 'both null: MISSING');
 assert.ok(tr.metricsByPolicy.v1 && tr.metricsByPolicy.v3 && tr.decisionPolicy === 'v3', 'metrics are kept per decision policy');
+assert.equal(tr.headline.enough, false); assert.match(tr.headline.text, /^Not enough data yet: n = \d+\/\d+/, 'too few labels: no headline rate');
+assert.equal(latest.status.track, 'ok'); assert.equal(latest.status.sign, 'ok');
 assert.ok(tr.metricsByEndpoint.liquidity && tr.metricsByEndpoint.price, 'one matrix per endpoint');
 // Calls file: unique per run, and never overwritten with other bytes.
 assert.match(latest.preregistration.file, /^calls\/\d{4}-\d{2}-\d{2}T\d{6}Z(-r\d+-\d+)?\.json$/);
@@ -145,6 +147,7 @@ await new Promise((r) => origSetTimeout(r, 300));
 console.log = realLog; console.error = realErr;
 assert.equal(await readFile(join(out, 'tracked.json'), 'utf8'), '{"pools": {"broken', 'a damaged track record is never overwritten');
 assert.ok(errs.some((e) => /not valid JSON, refusing to overwrite/.test(e)), 'the damaged file is reported');
+assert.equal(JSON.parse(await readFile(join(out, 'latest.json'), 'utf8')).status.track, 'failed', 'a failed track record is visible in the run status');
 const second = JSON.parse(await readFile(join(out, 'latest.json'), 'utf8'));
 const actv = second.pools.find((p) => p.symbol === 'ACTV');
 assert.equal(actv.verdict, 'watch', 'without the on-chain mint check a pool cannot pass');
