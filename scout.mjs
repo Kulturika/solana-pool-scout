@@ -100,9 +100,18 @@ async function main() {
       },
     };
     if (CG_KEY) {
-      try { const ti = await cg(`/networks/solana/tokens/${mint}/info`); p.gtScore = ti.data?.attributes?.gt_score ?? null; } catch (e) { p.tokenInfoError = e.message; }
+      try {
+        const ti = await cg(`/networks/solana/tokens/${mint}/info`);
+        const at = ti.data?.attributes || {};
+        p.gtScore = at.gt_score ?? null;
+        p.holderCount = at.holders?.count ?? null;
+        const t10 = at.holders?.distribution_percentage?.top_10;
+        p.cgTop10Pct = t10 != null ? Number(t10) : null;
+      } catch (e) { p.tokenInfoError = e.message; }
     }
     try { p.onchain = await onchainMint(mint); } catch (e) { p.onchainError = e.message; }
+    // Public RPCs often refuse getTokenLargestAccounts; fall back to Coingecko's holder distribution.
+    if (p.onchain && p.onchain.top10Pct == null && p.cgTop10Pct != null) { p.onchain.top10Pct = p.cgTop10Pct; p.onchain.top10Source = 'coingecko'; }
     Object.assign(p, assess(p));
     pools.push(p);
     await sleep(CG_KEY ? 300 : 2500);
