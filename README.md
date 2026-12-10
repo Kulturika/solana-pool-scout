@@ -1,36 +1,60 @@
 # Pool Scout
 
-An agent that screens the newest Solana pools every four hours and publishes a short risk brief in which every figure links to the data behind it.
+An autonomous agent that screens the newest and trending Solana pools every two hours, verifies each token directly on Solana, drops obvious risks, and then **checks back later to measure how its own calls held up**. Every number in its brief links to the data behind it.
 
-**Live brief:** https://kulturika.github.io/solana-pool-scout/
+**Live brief:** https://kulturika.github.io/solana-pool-scout/ · **Demo video:** https://youtu.be/k-IuE2OpvBw
 
-Built for the Long Tail hackathon (Coingecko API x Superteam), AI Agents track.
+Built for the Long Tail hackathon (Coingecko API x Superteam), AI Agents track. Everything in this repository was built from 1 December 2026.
 
-## What it does
+![Live brief: this run's pools with verdicts, on-chain checks and sourced reasons](docs/screenshots/brief.png)
 
-1. Pulls the newest Solana pools from the Coingecko onchain API (`/networks/solana/new_pools`).
-2. For each token, reads the mint account **directly on Solana** (`getAccountInfo`, `getTokenLargestAccounts`) to check mint authority, freeze authority and top-10 holder concentration.
-3. With a Coingecko key, adds the GeckoTerminal trust score from `/networks/solana/tokens/{address}/info`.
-4. Applies simple, transparent rules and sorts pools into **passes**, **watch** and **drop**, with one sourced reason per flag.
-5. Publishes `docs/index.html` (GitHub Pages), `docs/latest.json`, a Markdown brief per run and a run history. Optional Telegram post.
+## Who it is for
 
-No number is invented: each one comes from a Coingecko or Solana RPC response and links to a page where anyone can check it.
+Solana traders and community moderators who see dozens of new pools a day and need a fast, honest first filter: is the mint still printable, can holders be frozen, is liquidity real, does anyone manage to sell? Pool Scout answers those questions on its own, around the clock, and shows its evidence. Because it also publishes how its past calls turned out, a reader can judge how far to trust it.
 
-## Run it locally
+## How it works
 
-Requires Node 20 or newer. No dependencies.
-
-```bash
-node scout.mjs                          # public Coingecko endpoints, no key
-COINGECKO_API_KEY=your_key node scout.mjs  # adds trust scores (Analyst/Pro key)
-COINGECKO_PLAN=demo COINGECKO_API_KEY=your_demo_key node scout.mjs
+```
+GitHub Actions (every 2 h)
+   │
+   ├─ 1 Discover ── Coingecko onchain API: new_pools + trending_pools (Solana)
+   ├─ 2 Enrich ──── Coingecko token info: trust score, holders, security fields
+   ├─ 3 Verify ──── Solana mainnet RPC: mint account, largest token accounts
+   ├─ 4 Cross-check Coingecko security data vs. the chain (the chain wins)
+   ├─ 5 Judge ───── fixed public rules → passes / watch / drop, one sourced reason per flag
+   ├─ 6 Check back  Coingecko pools/multi: re-check every earlier call, count collapses per verdict
+   └─ 7 Publish ─── docs/index.html (GitHub Pages), latest.json, Markdown brief, history, optional Telegram
 ```
 
-Options (environment variables): `MAX_POOLS` (20), `MIN_LIQUIDITY_USD` (5000), `MAX_TOP10_PCT` (50), `MIN_AGE_MINUTES` (30), `SOLANA_RPC_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+The agent is deterministic on purpose: no language model sits in the loop, so it cannot invent a number, and anyone can re-run a call and get the same verdict.
 
-## Run it 24/7
+## How Coingecko API is used
 
-The GitHub Actions workflow in `.github/workflows/scout.yml` runs every four hours and commits the new brief. Add `COINGECKO_API_KEY` as a repository secret; API keys are never committed.
+Coingecko's onchain API is the agent's eyes: it finds the pools, supplies the market data and security data behind every verdict, and lets the agent grade its own past calls.
+
+| Endpoint | What the agent takes from it |
+| --- | --- |
+| `GET /onchain/networks/solana/new_pools?include=base_token,dex` | The newest Solana pools, with token and DEX in the same call |
+| `GET /onchain/networks/solana/trending_pools?include=base_token,dex` | Pools people are actually trading right now |
+| `GET /onchain/networks/solana/tokens/{address}/info` | GeckoTerminal trust score, holder count and top-10 share, `mint_authority`, `freeze_authority`, `is_honeypot`, developer holding, launchpad status |
+| `GET /onchain/networks/solana/pools/multi/{addresses}` | Liquidity and price of up to 30 earlier calls per request, for the track record |
+
+About 25 calls per run, 12 runs a day: well inside the free Demo plan. Data is credited as "Data by CoinGecko API" on the page, in every brief and in the Telegram post.
+
+## How Solana is used
+
+For every token the agent reads Solana mainnet directly over JSON-RPC:
+
+- `getAccountInfo` (jsonParsed) on the mint: is the **mint authority** still live, is a **freeze authority** set, which token program owns it.
+- `getTokenLargestAccounts`: share of supply held by the 10 largest accounts. Public RPCs often refuse this call; the agent retries and then falls back to Coingecko's holder distribution, and labels which source it used.
+
+The on-chain result is compared with Coingecko's security fields. Matches and mismatches are shown per pool ("Coingecko ↔ Solana"), and the verdict always uses the on-chain value.
+
+## Track record: how the calls held up
+
+Each pool the agent judges is stored in `docs/tracked.json` with its verdict, liquidity and price at the time of the call. From two hours later on, every run re-checks those pools through `pools/multi`. A call counts as **collapsed** when liquidity fell by more than 80% or the price by more than 90%. The page shows, per verdict, how many calls were re-checked, how many collapsed and the median change. If the rules work, pools the agent dropped or put on watch collapse far more often than pools that passed.
+
+![Track record table on the live page](docs/screenshots/track-record.png)
 
 ## Rules
 
@@ -38,14 +62,48 @@ The GitHub Actions workflow in `.github/workflows/scout.yml` runs every four hou
 | --- | --- | --- |
 | Mint authority still live | high | Solana mint account |
 | Freeze authority set | high | Solana mint account |
-| No sells in the last hour despite buys | high | Coingecko pool transactions |
-| Liquidity below threshold | medium | Coingecko pool reserve |
-| Top 10 accounts above threshold | medium | Solana largest token accounts |
-| Low GeckoTerminal trust score | medium | Coingecko token info |
+| Coingecko marks the token as a honeypot | high | Coingecko token info |
+| No sells in the last hour despite more than 5 buys | high | Coingecko pool transactions |
+| Liquidity below $5,000 or not reported | medium | Coingecko pool reserve |
+| Top 10 accounts hold more than 50% | medium | Solana largest accounts (Coingecko fallback) |
+| Developer wallet holds more than 20% | medium | Coingecko token info |
+| GeckoTerminal trust score below 30 | medium | Coingecko token info |
 | Pool younger than 30 minutes | low | Coingecko pool creation time |
+| Coingecko and Solana disagree on an authority | info | both |
 
-Any high flag drops the pool; medium flags put it on the watch list.
+Any high flag drops the pool; medium flags (score ≥ 2) put it on the watch list. Tokens that Coingecko lists as coins (for example stablecoins or tokenized stocks) keep their mint and freeze authorities by design, so for them a live authority is a medium flag with that context instead of an automatic drop. All thresholds can be changed with environment variables.
+
+## Run it yourself
+
+Requires Node 20.6 or newer. No dependencies to install.
+
+```bash
+git clone https://github.com/Kulturika/solana-pool-scout && cd solana-pool-scout
+npm test                    # offline end-to-end test on recorded API responses, no key needed
+cp .env.example .env        # add a free Coingecko Demo key, COINGECKO_PLAN=demo
+npm start                   # one live run: writes docs/index.html, docs/latest.json, docs/briefs/*.md
+```
+
+Open `docs/index.html` in a browser to see the brief. Settings are listed in [`.env.example`](.env.example).
+
+## Run it 24/7
+
+The workflow in `.github/workflows/scout.yml` runs every two hours on GitHub Actions: it runs the offline test, runs the agent and commits the new brief, which GitHub Pages publishes. In a fork, add `COINGECKO_API_KEY` as a repository secret and `COINGECKO_PLAN` as a variable. Optional secrets: `SOLANA_RPC_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. API keys are never committed.
+
+## Files
+
+| Path | Content |
+| --- | --- |
+| `scout.mjs` | The agent (single file, no dependencies) |
+| `test/run.mjs`, `test/fixtures/` | Offline end-to-end test with recorded Coingecko and Solana responses |
+| `docs/index.html` | Live brief (GitHub Pages) |
+| `docs/latest.json` | Raw data of the latest run, including every flag and its source |
+| `docs/tracked.json` | Track record state: every call and its latest re-check |
+| `docs/briefs/` | One Markdown brief per run |
+| `docs/history.json` | Counts per run |
 
 ## Limits
 
-Launchpad bonding-curve accounts can make holder concentration look high. A pass is not a recommendation. Not financial advice.
+Launchpad bonding-curve accounts can make holder concentration look high; the agent says so when Coingecko reports the token is still on its curve. The track record starts with the first run of this version and grows with every run. A pass is not a recommendation. Not financial advice.
+
+Data by [CoinGecko API](https://www.coingecko.com/en/api).
