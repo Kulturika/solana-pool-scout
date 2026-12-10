@@ -4,6 +4,8 @@
 
 Thousands of new Solana pools launch every day, and many are traps: the mint can still print tokens, holders can be frozen, liquidity is pulled, or nobody can sell. Pool Scout screens the newest and trending pools every hour with Coingecko onchain data, verifies each token directly on Solana mainnet and sorts it into pass, watch or drop with a sourced reason. Then it checks back 24 hours later and publishes how its own calls held up, and because every call is hashed and signed before its outcome exists, anyone can verify that the record was not edited afterwards.
 
+What goes beyond a new-pool scanner: (1) a **24 h self-check**, every call is re-measured and scored, with precision and recall published; (2) a **Coingecko vs. Solana cross-check** of mint and freeze authority, where the chain wins; (3) **pre-registered, signed calls**, so the record cannot be tuned afterwards.
+
 **Live track record** (current decision policy, 24 h labels, updated every hour):
 
 ![Live track record](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fkulturika.github.io%2Fsolana-pool-scout%2Flatest.json&query=%24.trackRecord.headline.text&label=track%20record&color=1f4d2e&cacheSeconds=3600)
