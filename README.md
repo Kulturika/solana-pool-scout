@@ -57,7 +57,7 @@ The on-chain result is compared with Coingecko's security fields. Matches and mi
 
 ## Track record: how the calls held up
 
-Each pool the agent judges is stored in `docs/tracked.json` with its verdict, liquidity and price at the time of the call. Every call gets **exactly one outcome label**, from the first re-check 24 h ± 2 h after the call, and that label is then frozen (label policy `v2-24h`). Liquidity collapse (liquidity down more than 80%) and price collapse (price down more than 90%) are counted separately. A pool Coingecko cannot return inside its window is **MISSING** and counts neither as a hit nor as a miss. The page shows, per verdict, the denominator, the coverage and the collapse rate (NA while nothing is labeled, never a fake 0%). Re-checks between 2 h and 22 h are shown only as an early look. If the rules work, pools the agent dropped or put on watch collapse far more often than pools that passed.
+Each pool the agent judges is stored in `docs/tracked.json` with its verdict, liquidity and price at the time of the call. Every call gets **exactly one outcome label**: of the re-checks inside 24 h ± 2 h after the call, the one closest to 24 h counts (on a tie the earlier one), and once the window is over that label is frozen (label policy `v2-24h`). Liquidity collapse (liquidity down more than 80%) and price collapse (price down more than 90%) are counted separately. A pool Coingecko cannot return inside its window is **MISSING** and counts neither as a hit nor as a miss. The page shows, per verdict, the denominator, the coverage and the collapse rate (NA while nothing is labeled, never a fake 0%). Re-checks between 2 h and 22 h are shown only as an early look. Across all labeled calls the page also reports precision, recall, F1 and false-positive rate of "flagged" (watch or drop) against "collapsed", with coverage = labeled / due (calls not yet due stay out of the denominator) and NA wherever a value is undefined ([`metrics.mjs`](metrics.mjs)). If the rules work, pools the agent dropped or put on watch collapse far more often than pools that passed.
 
 Because each call was hashed and signed before its outcome existed, this table cannot be tuned after the fact: anyone can check a run with
 
@@ -108,6 +108,7 @@ The workflow in `.github/workflows/scout.yml` runs every two hours on GitHub Act
 | Path | Content |
 | --- | --- |
 | `scout.mjs` | The agent (single file, no dependencies) |
+| `metrics.mjs` | Precision, recall, F1, false-positive rate and coverage for the track record |
 | `preregister.mjs`, `verify.mjs` | Devnet pre-registration of each run's calls, and its verifier |
 | `docs/calls/` | The exact calls of each run, as hashed on-chain |
 | `test/run.mjs`, `test/fixtures/` | Offline end-to-end test with recorded Coingecko and Solana responses |
@@ -121,4 +122,4 @@ The workflow in `.github/workflows/scout.yml` runs every two hours on GitHub Act
 
 Launchpad bonding-curve accounts can make holder concentration look high; the agent says so when Coingecko reports the token is still on its curve. The track record starts with the first run of this version and grows with every run. A pass is not a recommendation. Not financial advice.
 
-Data by [CoinGecko API](https://www.coingecko.com/en/api).
+Powered by [CoinGecko](https://www.coingecko.com/en/api). Data by CoinGecko API.

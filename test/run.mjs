@@ -19,6 +19,7 @@ const hAgo = (h) => new Date(Date.now() - h * 36e5).toISOString();
 await writeFile(join(out, 'tracked.json'), JSON.stringify({ pools: {
   [old]: { symbol: 'ROCK', source: 'new', verdict: 'watch', at: hAgo(24), liq0: 20000, price0: 0.0000022, link: 'x' },
   EarlyLookPool111111111111111111111111111111: { symbol: 'EARLY', source: 'new', verdict: 'passes', at: hAgo(3), liq0: 9000, price0: 1, link: 'x' },
+  CandidatePool1111111111111111111111111111111: { symbol: 'CAND', source: 'new', verdict: 'passes', at: hAgo(23), liq0: 1000, price0: 1, link: 'x' },
   GonePool11111111111111111111111111111111111: { symbol: 'GONE', source: 'new', verdict: 'drop', at: hAgo(30), liq0: 500, price0: 1, link: 'x' },
 } }));
 
@@ -88,9 +89,24 @@ assert.equal(tr.byVerdict.drop.missing, 1, 'a call never fetched in its window i
 assert.equal(tr.byVerdict.drop.collapseRate, null, 'no labeled call: rate is NA, not 0%');
 assert.equal(tr.byVerdict.passes.labeled, 0);
 const trackedAfter = JSON.parse(await readFile(join(out, 'tracked.json'), 'utf8')).pools;
+assert.ok(trackedAfter.CandidatePool1111111111111111111111111111111.labelCandidate && !trackedAfter.CandidatePool1111111111111111111111111111111.label, 'a re-check at 23 h is a candidate, not yet final');
 assert.equal(trackedAfter.EarlyLookPool111111111111111111111111111111.label, undefined, 'a 3-hour-old call stays unlabeled');
 const html = await readFile(join(out, 'index.html'), 'utf8');
 assert.ok(html.includes('Data by CoinGecko API'), 'page carries Coingecko attribution');
 assert.ok(html.includes('How earlier calls held up') && html.includes('NA (0 labeled)'));
 assert.ok(calls.every((u) => !u.includes('test-key')), 'API key never appears in a URL');
+// Metrics: the reference cohort from strategy V3.0, plus empty and one-sided cohorts.
+const { classMetrics } = await import('../metrics.mjs');
+const m = classMetrics({ tp: 16, fp: 4, fn: 4, tn: 76, missing: 10, pending: 20 });
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+assert.ok(near(m.precision, 0.8) && near(m.recall, 0.8) && near(m.f1, 0.8) && near(m.fpr, 0.05), 'reference metrics');
+assert.equal(m.due, 110); assert.ok(near(m.coverage, 100 / 110), 'coverage = labeled / due, pending excluded');
+const empty = classMetrics({ tp: 0, fp: 0, fn: 0, tn: 0 });
+assert.ok([empty.precision, empty.recall, empty.f1, empty.fpr, empty.coverage].every((x) => x === null), 'empty cohort: NA everywhere');
+const allPos = classMetrics({ tp: 5, fp: 0, fn: 0, tn: 0 });
+assert.equal(allPos.fpr, null, 'no negatives: FPR is NA'); assert.equal(allPos.precision, 1);
+const allNeg = classMetrics({ tp: 0, fp: 0, fn: 0, tn: 7 });
+assert.equal(allNeg.recall, null, 'no positives: recall is NA'); assert.equal(allNeg.precision, null); assert.equal(allNeg.fpr, 0);
+assert.ok(latest.trackRecord.metrics && 'precision' in latest.trackRecord.metrics);
+assert.ok(html.includes('Powered by CoinGecko'), 'CoinGecko attribution per API terms');
 console.log(`ok: ${latest.counts.screened} pools, ${latest.calls.coingecko} Coingecko calls, ${latest.calls.solanaRpc} RPC calls, output in ${out}`);
