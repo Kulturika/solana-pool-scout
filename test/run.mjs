@@ -104,6 +104,7 @@ assert.equal(tr.byVerdictByPolicy.v1.passes.labeled, 0);
 const trackedAfter = JSON.parse(await readFile(join(out, 'tracked.json'), 'utf8')).pools;
 assert.ok(trackedAfter.CandidatePool1111111111111111111111111111111.labelCandidate && !trackedAfter.CandidatePool1111111111111111111111111111111.label, 'a re-check at 23 h is a candidate, not yet final');
 assert.equal(trackedAfter.EarlyLookPool111111111111111111111111111111.label, undefined, 'a 3-hour-old call stays unlabeled');
+assert.ok(Array.isArray(trackedAfter[old].flags) && trackedAfter[old].flags.length > 0, 'old entries get their flags back from the signed calls file');
 assert.equal(trackedAfter.ExactHitPool1111111111111111111111111111111.label, undefined, 'no early freeze on an exact 24 h hit');
 // Label policy v2.1: per endpoint, a missing baseline or value makes that endpoint MISSING.
 const cand = (a) => trackedAfter[a].labelCandidate;
@@ -189,8 +190,8 @@ const NOW = new Date(Date.now() + 3 * 36e5);
 const at = (h) => new Date(NOW - h * 36e5).toISOString();
 const v21 = (liqCollapsed) => ({ policy: 'v2.1-24h', state: 'resolved', at: at(1), liqValid: true, priceValid: true, liqCollapsed, priceCollapsed: false, liqChange: liqCollapsed ? -90 : -10, priceChange: -5 });
 const seeded = {};
-for (let i = 0; i < 25; i++) seeded[`Warned${i}x`.padEnd(44, '1')] = { symbol: 'W' + i, verdict: 'watch', policy: 'v3', labelPolicy: 'v2.1-24h', at: at(40), liq0: 1, price0: 1, link: 'x', label: v21(i < 10) };
-for (let i = 0; i < 25; i++) seeded[`Passed${i}x`.padEnd(44, '1')] = { symbol: 'P' + i, verdict: 'passes', policy: 'v3', labelPolicy: 'v2.1-24h', at: at(40), liq0: 1, price0: 1, link: 'x', label: v21(i < 2) };
+for (let i = 0; i < 25; i++) seeded[`Warned${i}x`.padEnd(44, '1')] = { symbol: 'W' + i, verdict: 'watch', source: 'new', flags: ['veryNew'], policy: 'v3', labelPolicy: 'v2.1-24h', at: at(40), liq0: 1, price0: 1, link: 'x', label: v21(i < 10) };
+for (let i = 0; i < 25; i++) seeded[`Passed${i}x`.padEnd(44, '1')] = { symbol: 'P' + i, verdict: 'passes', source: 'trending', flags: [], policy: 'v3', labelPolicy: 'v2.1-24h', at: at(40), liq0: 1, price0: 1, link: 'x', label: v21(i < 2) };
 seeded.MissingEndpoint1111111111111111111111111111 = { symbol: 'ME', verdict: 'passes', policy: 'v3', labelPolicy: 'v2.1-24h', at: at(40), liq0: 1, price0: null, link: 'x', label: { policy: 'v2.1-24h', state: 'missing', liqValid: true, priceValid: false, liqCollapsed: false, priceCollapsed: null } };
 seeded.OldPolicy11111111111111111111111111111111111 = { symbol: 'OLD', verdict: 'drop', policy: 'v1', at: at(40), liq0: 1, price0: 1, link: 'x', label: { policy: 'v2-24h', state: 'resolved', liqCollapsed: true, priceCollapsed: false } };
 // Closer partial measurement must replace a farther collapsed candidate.
@@ -221,6 +222,9 @@ assert.equal(T.metricsByEndpoint.price.missing, 1, 'per-endpoint coverage: inval
 assert.equal(T.metricsByEndpoint.liquidity.missing, 0);
 assert.ok(T.metricsByEndpoint.price.pending >= 3);
 assert.ok(T.headline.enough && T.headline.ratio != null && /, 5\.0x;/.test(T.headline.text), 'factor shown at >= 20 per group and >= 5 events: ' + T.headline.text);
+assert.equal(T.breakdown.bySource.new.warned.labeled, 25, 'per-source split'); assert.equal(T.breakdown.bySource.trending.passed.collapsed, 2);
+assert.equal(T.breakdown.byReason.veryNew.labeled, 25); assert.equal(T.breakdown.byReason.veryNew.collapsed, 10, 'per-reason hit rate');
+assert.ok(T.breakdown.baseRate.labeled >= 50 && (await readFile(join(out, 'index.html'), 'utf8')).includes('Where the warnings come from'));
 assert.equal(third.build.commit, 'abc123'); assert.equal(third.build.runId, '777');
 assert.match(third.preregistration.file, /-r777-2\.json$/);
 assert.ok((await readFile(join(out, 'index.html'), 'utf8')).includes('-r777-2.md'), 'brief file carries the run tag');
