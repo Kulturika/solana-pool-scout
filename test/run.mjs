@@ -18,15 +18,15 @@ await mkdir(out, { recursive: true });
 const old = fx.new_pools.data[2].attributes.address;
 const hAgo = (h) => new Date(Date.now() - h * 36e5).toISOString();
 await writeFile(join(out, 'tracked.json'), JSON.stringify({ pools: {
-  [old]: { symbol: 'ROCK', source: 'new', verdict: 'watch', at: hAgo(27), liq0: 20000, price0: 0.0000022, link: 'x',
+  [old]: { symbol: 'ROCK', source: 'new', verdict: 'watch', policy: 'v1', at: hAgo(27), liq0: 20000, price0: 0.0000022, link: 'x',
     labelCandidate: { policy: 'v2-24h', state: 'resolved', at: hAgo(3), liq: 1675.8, price: 0.0000021567, liqChange: -91.6, priceChange: -2, liqCollapsed: true, priceCollapsed: false, offsetH: 0 } },
-  ExactHitPool1111111111111111111111111111111: { symbol: 'EXACT', source: 'new', verdict: 'passes', at: hAgo(24), liq0: 1000, price0: 1, link: 'x' },
+  ExactHitPool1111111111111111111111111111111: { symbol: 'EXACT', source: 'new', verdict: 'passes', policy: 'v1', at: hAgo(24), liq0: 1000, price0: 1, link: 'x' },
   V21HalfLiqNoPrice111111111111111111111111111: { symbol: 'HALF', source: 'new', verdict: 'watch', policy: 'v3', labelPolicy: 'v2.1-24h', at: hAgo(24), liq0: 10000, price0: null, link: 'x' },
   V21CrashNoPrice11111111111111111111111111111: { symbol: 'CRASH', source: 'new', verdict: 'watch', policy: 'v3', labelPolicy: 'v2.1-24h', at: hAgo(24), liq0: 10000, price0: null, link: 'x' },
   V21BothNull111111111111111111111111111111111: { symbol: 'NULL', source: 'new', verdict: 'passes', policy: 'v3', labelPolicy: 'v2.1-24h', at: hAgo(24), liq0: null, price0: null, link: 'x' },
-  EarlyLookPool111111111111111111111111111111: { symbol: 'EARLY', source: 'new', verdict: 'passes', at: hAgo(3), liq0: 9000, price0: 1, link: 'x' },
-  CandidatePool1111111111111111111111111111111: { symbol: 'CAND', source: 'new', verdict: 'passes', at: hAgo(23), liq0: 1000, price0: 1, link: 'x' },
-  GonePool11111111111111111111111111111111111: { symbol: 'GONE', source: 'new', verdict: 'drop', at: hAgo(30), liq0: 500, price0: 1, link: 'x' },
+  EarlyLookPool111111111111111111111111111111: { symbol: 'EARLY', source: 'new', verdict: 'passes', policy: 'v1', at: hAgo(3), liq0: 9000, price0: 1, link: 'x' },
+  CandidatePool1111111111111111111111111111111: { symbol: 'CAND', source: 'new', verdict: 'passes', policy: 'v1', at: hAgo(23), liq0: 1000, price0: 1, link: 'x' },
+  GonePool11111111111111111111111111111111111: { symbol: 'GONE', source: 'new', verdict: 'drop', policy: 'v1', at: hAgo(30), liq0: 500, price0: 1, link: 'x' },
 } }));
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
