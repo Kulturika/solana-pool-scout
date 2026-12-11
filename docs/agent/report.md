@@ -1,16 +1,27 @@
 # Pool Scout – Agent report
 
-Maintained by the hourly optimisation agent. Numbers come straight from `docs/history.json`, `docs/tracked.json`, `docs/latest.json` and the GitHub Actions log.
+Maintained by the hourly optimisation agent. Numbers come straight from `docs/tracked.json`, `docs/latest.json` and the GitHub Actions log.
 
-_Last update: 2026-12-11 07:05 UTC_
+_As of: 2026-12-11 18:35 UTC (run data) · written 2026-12-11 19:05 UTC_
 
+## Operations
 | Metric | Value |
 | --- | --- |
-| Scheduled runs on `main` (last 20) | 14 green, 5 red, 1 running. The red runs are from 10 Dec (before the API key was set, plus one test timing flake fixed in PR #9). |
-| Screening runs in `docs/history.json` | 15 |
-| Pools in the track record | 132 (36 "passes", 95 "watch", 1 "drop"); 110 re-checked at least once |
-| Calls under label policy v2.1-24h | 78, all still pending; first 24 h labels from about 21:16 UTC on 11 Dec |
-| Labeled results (TP/FP/TN/FN) | none yet, so precision, recall, F1 and FPR are NA (denominator 0) |
-| Call files | one per run in `docs/calls/`, signed off-chain with the run's key. On-chain anchoring is currently skipped (`status.onchain = "skipped"` in `docs/latest.json`); no devnet transaction is claimed. |
+| Scheduled runs | all green in the last 24 h; GitHub starts the hourly cron roughly every 2 h |
+| Pools in the track record | 206 |
+| Call files | one per run in `docs/calls/`, signed off-chain with the run's key. On-chain anchoring is currently skipped (`status.onchain = "skipped"`); no devnet transaction is claimed. |
 
-How to check: every number above can be recomputed from the files named in the first line. Metrics will be recomputed by this agent as soon as the first labels mature.
+## First 24 h labels (label policy v2-24h, endpoint: liquidity or price collapse)
+"Positive" = the scout warned (verdict `watch` or `drop`). A label is TP if a warned pool collapsed, FP if a warned pool did not, FN if a passed pool collapsed, TN if a passed pool did not.
+
+| Rule version | Labeled | TP | FP | TN | FN | Precision | Recall | FPR | F1 | Coverage |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v1 | 20 | 1 | 10 | 9 | 0 | 0.09 | 1 | 0.53 | 0.17 | 1 |
+| v2 | 0 | 0 | 0 | 0 | 0 | NA | NA | NA | NA | NA |
+| v3 | 0 | 0 | 0 | 0 | 0 | NA | NA | NA | NA | NA |
+
+Coverage = labeled / due, without pending. NA = denominator 0. Missing labels: 0.
+
+Independent recount: the 2×2 table for v1 was recounted directly from `docs/tracked.json` (20 labels: TP 1, FP 10, TN 9, FN 0) and matches `docs/latest.json`.
+
+Reading: n = 20 is very small. So far no passed pool collapsed (FN 0), and most warnings were cautious (FP 10). Rules stay unchanged until the competition ends; any change gets a new rule version. Current rules (v3) get their first labels from about 21:16 UTC on 11 Dec.
