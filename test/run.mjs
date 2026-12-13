@@ -18,15 +18,15 @@ await mkdir(out, { recursive: true });
 const old = fx.new_pools.data[2].attributes.address;
 const hAgo = (h) => new Date(Date.now() - h * 36e5).toISOString();
 await writeFile(join(out, 'tracked.json'), JSON.stringify({ pools: {
-  [old]: { symbol: 'ROCK', source: 'new', verdict: 'watch', at: hAgo(27), liq0: 20000, price0: 0.0000022, link: 'x',
+  [old]: { symbol: 'ROCK', source: 'new', verdict: 'watch', policy: 'v1', at: hAgo(27), liq0: 20000, price0: 0.0000022, link: 'x',
     labelCandidate: { policy: 'v2-24h', state: 'resolved', at: hAgo(3), liq: 1675.8, price: 0.0000021567, liqChange: -91.6, priceChange: -2, liqCollapsed: true, priceCollapsed: false, offsetH: 0 } },
-  ExactHitPool1111111111111111111111111111111: { symbol: 'EXACT', source: 'new', verdict: 'passes', at: hAgo(24), liq0: 1000, price0: 1, link: 'x' },
+  ExactHitPool1111111111111111111111111111111: { symbol: 'EXACT', source: 'new', verdict: 'passes', policy: 'v1', at: hAgo(24), liq0: 1000, price0: 1, link: 'x' },
   V21HalfLiqNoPrice111111111111111111111111111: { symbol: 'HALF', source: 'new', verdict: 'watch', policy: 'v3', labelPolicy: 'v2.1-24h', at: hAgo(24), liq0: 10000, price0: null, link: 'x' },
   V21CrashNoPrice11111111111111111111111111111: { symbol: 'CRASH', source: 'new', verdict: 'watch', policy: 'v3', labelPolicy: 'v2.1-24h', at: hAgo(24), liq0: 10000, price0: null, link: 'x' },
   V21BothNull111111111111111111111111111111111: { symbol: 'NULL', source: 'new', verdict: 'passes', policy: 'v3', labelPolicy: 'v2.1-24h', at: hAgo(24), liq0: null, price0: null, link: 'x' },
-  EarlyLookPool111111111111111111111111111111: { symbol: 'EARLY', source: 'new', verdict: 'passes', at: hAgo(3), liq0: 9000, price0: 1, link: 'x' },
-  CandidatePool1111111111111111111111111111111: { symbol: 'CAND', source: 'new', verdict: 'passes', at: hAgo(23), liq0: 1000, price0: 1, link: 'x' },
-  GonePool11111111111111111111111111111111111: { symbol: 'GONE', source: 'new', verdict: 'drop', at: hAgo(30), liq0: 500, price0: 1, link: 'x' },
+  EarlyLookPool111111111111111111111111111111: { symbol: 'EARLY', source: 'new', verdict: 'passes', policy: 'v1', at: hAgo(3), liq0: 9000, price0: 1, link: 'x' },
+  CandidatePool1111111111111111111111111111111: { symbol: 'CAND', source: 'new', verdict: 'passes', policy: 'v1', at: hAgo(23), liq0: 1000, price0: 1, link: 'x' },
+  GonePool11111111111111111111111111111111111: { symbol: 'GONE', source: 'new', verdict: 'drop', policy: 'v1', at: hAgo(30), liq0: 500, price0: 1, link: 'x' },
 } }));
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -104,6 +104,7 @@ assert.equal(tr.byVerdictByPolicy.v1.passes.labeled, 0);
 const trackedAfter = JSON.parse(await readFile(join(out, 'tracked.json'), 'utf8')).pools;
 assert.ok(trackedAfter.CandidatePool1111111111111111111111111111111.labelCandidate && !trackedAfter.CandidatePool1111111111111111111111111111111.label, 'a re-check at 23 h is a candidate, not yet final');
 assert.equal(trackedAfter.EarlyLookPool111111111111111111111111111111.label, undefined, 'a 3-hour-old call stays unlabeled');
+assert.ok(Array.isArray(trackedAfter[old].flags) && trackedAfter[old].flags.length > 0, 'old entries get their flags back from the signed calls file');
 assert.equal(trackedAfter.ExactHitPool1111111111111111111111111111111.label, undefined, 'no early freeze on an exact 24 h hit');
 // Label policy v2.1: per endpoint, a missing baseline or value makes that endpoint MISSING.
 const cand = (a) => trackedAfter[a].labelCandidate;
@@ -189,8 +190,8 @@ const NOW = new Date(Date.now() + 3 * 36e5);
 const at = (h) => new Date(NOW - h * 36e5).toISOString();
 const v21 = (liqCollapsed) => ({ policy: 'v2.1-24h', state: 'resolved', at: at(1), liqValid: true, priceValid: true, liqCollapsed, priceCollapsed: false, liqChange: liqCollapsed ? -90 : -10, priceChange: -5 });
 const seeded = {};
-for (let i = 0; i < 25; i++) seeded[`Warned${i}x`.padEnd(44, '1')] = { symbol: 'W' + i, verdict: 'watch', policy: 'v3', labelPolicy: 'v2.1-24h', at: at(40), liq0: 1, price0: 1, link: 'x', label: v21(i < 10) };
-for (let i = 0; i < 25; i++) seeded[`Passed${i}x`.padEnd(44, '1')] = { symbol: 'P' + i, verdict: 'passes', policy: 'v3', labelPolicy: 'v2.1-24h', at: at(40), liq0: 1, price0: 1, link: 'x', label: v21(i < 2) };
+for (let i = 0; i < 25; i++) seeded[`Warned${i}x`.padEnd(44, '1')] = { symbol: 'W' + i, verdict: 'watch', source: 'new', flags: ['veryNew'], policy: 'v3', labelPolicy: 'v2.1-24h', at: at(40), liq0: 1, price0: 1, link: 'x', label: v21(i < 10) };
+for (let i = 0; i < 25; i++) seeded[`Passed${i}x`.padEnd(44, '1')] = { symbol: 'P' + i, verdict: 'passes', source: 'trending', flags: [], policy: 'v3', labelPolicy: 'v2.1-24h', at: at(40), liq0: 1, price0: 1, link: 'x', label: v21(i < 2) };
 seeded.MissingEndpoint1111111111111111111111111111 = { symbol: 'ME', verdict: 'passes', policy: 'v3', labelPolicy: 'v2.1-24h', at: at(40), liq0: 1, price0: null, link: 'x', label: { policy: 'v2.1-24h', state: 'missing', liqValid: true, priceValid: false, liqCollapsed: false, priceCollapsed: null } };
 seeded.OldPolicy11111111111111111111111111111111111 = { symbol: 'OLD', verdict: 'drop', policy: 'v1', at: at(40), liq0: 1, price0: 1, link: 'x', label: { policy: 'v2-24h', state: 'resolved', liqCollapsed: true, priceCollapsed: false } };
 // Closer partial measurement must replace a farther collapsed candidate.
@@ -221,6 +222,9 @@ assert.equal(T.metricsByEndpoint.price.missing, 1, 'per-endpoint coverage: inval
 assert.equal(T.metricsByEndpoint.liquidity.missing, 0);
 assert.ok(T.metricsByEndpoint.price.pending >= 3);
 assert.ok(T.headline.enough && T.headline.ratio != null && /, 5\.0x;/.test(T.headline.text), 'factor shown at >= 20 per group and >= 5 events: ' + T.headline.text);
+assert.equal(T.breakdown.bySource.new.warned.labeled, 25, 'per-source split'); assert.equal(T.breakdown.bySource.trending.passed.collapsed, 2);
+assert.equal(T.breakdown.byReason.veryNew.labeled, 25); assert.equal(T.breakdown.byReason.veryNew.collapsed, 10, 'per-reason hit rate');
+assert.ok(T.breakdown.baseRate.labeled >= 50 && (await readFile(join(out, 'index.html'), 'utf8')).includes('Where the warnings come from'));
 assert.equal(third.build.commit, 'abc123'); assert.equal(third.build.runId, '777');
 assert.match(third.preregistration.file, /-r777-2\.json$/);
 assert.ok((await readFile(join(out, 'index.html'), 'utf8')).includes('-r777-2.md'), 'brief file carries the run tag');
