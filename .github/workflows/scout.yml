@@ -19,7 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      # The offline test gates pull requests (test.yml). Here it only reports: a broken test must never
+      # stop the hourly run, because every skipped run costs 24 h labels (MISSING).
       - name: Offline test (recorded API responses, no key)
+        continue-on-error: true
         run: node test/run.mjs
       - name: Run agent
         env:
