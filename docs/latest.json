@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-14T09:20:13.258Z",
-  "nextRunApprox": "2026-12-14T10:20:13.258Z",
+  "generatedAt": "2026-12-14T11:12:48.972Z",
+  "nextRunApprox": "2026-12-14T12:12:48.972Z",
   "rules": {
     "minLiquidityUsd": 5000,
     "maxTop10Pct": 50,
@@ -11,12 +11,12 @@
   "counts": {
     "screened": 20,
     "passes": 9,
-    "watch": 10,
-    "drop": 1
+    "watch": 11,
+    "drop": 0
   },
   "crossCheck": {
-    "compared": 36,
-    "agree": 36
+    "compared": 34,
+    "agree": 34
   },
   "calls": {
     "coingecko": 39,
@@ -27,13 +27,13 @@
     "url": "https://www.coingecko.com/en/api"
   },
   "preregistration": {
-    "file": "calls/2026-12-14T092013Z-r49253003653-1.json",
-    "sha256": "051b2b2c001460cf6fd14d68f2f32ec86ed0ef307c9e4e534b8812136e35b616",
+    "file": "calls/2026-12-14T111248Z-r49273035093-1.json",
+    "sha256": "4c5076f7d142706b6c2a9cce8b8ef894cfe584582e1afaf82185ea7a77830c3e",
     "decisionPolicy": "v3",
     "signer": "GM9Zv5LXgsf2izRFBoD2aM8NMxPjC4MZX4ZZ9asNLD2T",
-    "memo": "pool-scout policy:v3 2026-12-14T09:20:13.258Z calls/2026-12-14T092013Z-r49253003653-1.json sha256:051b2b2c001460cf6fd14d68f2f32ec86ed0ef307c9e4e534b8812136e35b616",
-    "memoSignature": "2syYR4ZUocgtNNiD689nwTWNczBGhH2XkxbbUzVY6YDPRoTUP8oiLdrDdfbXZoQzcN7hALxodAsdLAERp8SseMeN",
-    "ciRun": "https://github.com/Kulturika/solana-pool-scout/actions/runs/49253003653",
+    "memo": "pool-scout policy:v3 2026-12-14T11:12:48.972Z calls/2026-12-14T111248Z-r49273035093-1.json sha256:4c5076f7d142706b6c2a9cce8b8ef894cfe584582e1afaf82185ea7a77830c3e",
+    "memoSignature": "4BodTdWF8doEv2DJb8Njpr9Kv8d3vGHnFKX3hJBBG3RoW9XSFoE1NyZ1sbDKwGJ43KVGsRHbHgBffoXkm4EBaR9s",
+    "ciRun": "https://github.com/Kulturika/solana-pool-scout/actions/runs/49273035093",
     "onchainError": "devnet key GM9Zv5LXgsf2izRFBoD2aM8NMxPjC4MZX4ZZ9asNLD2T holds no SOL yet"
   },
   "status": {
@@ -43,8 +43,8 @@
     "track": "ok"
   },
   "build": {
-    "commit": "38932ed5444c109c83a72c6954b3c5a1c116714d",
-    "runId": "49253003653",
+    "commit": "adb8d30f2b729bccf8053db46c99b1de13cde928",
+    "runId": "49273035093",
     "runAttempt": "1"
   },
   "trackRecord": {
@@ -55,9 +55,9 @@
       "labelPolicy": "v2.1-24h",
       "minPerGroup": 10,
       "warned": {
-        "labeled": 71,
-        "collapsed": 22,
-        "rate": 0.30985915492957744
+        "labeled": 80,
+        "collapsed": 24,
+        "rate": 0.3
       },
       "passed": {
         "labeled": 23,
@@ -65,23 +65,23 @@
         "rate": 0.6086956521739131
       },
       "enough": true,
-      "coverage": 0.41409691629955947,
-      "asOf": "2026-12-14T09:20:13.258Z",
-      "ratio": 0.5090543259557343,
-      "text": "Warned pools (watch/drop) collapsed in 31% of cases (n = 71), passed pools in 61% (n = 23), 0.5x; coverage 41%, 24 h, policy v3"
+      "coverage": 0.4364406779661017,
+      "asOf": "2026-12-14T11:12:48.972Z",
+      "ratio": 0.4928571428571428,
+      "text": "Warned pools (watch/drop) collapsed in 30% of cases (n = 80), passed pools in 61% (n = 23), 0.5x; coverage 44%, 24 h, policy v3"
     },
     "breakdown": {
       "baseRate": {
-        "labeled": 148,
-        "collapsed": 44,
-        "rate": 0.2972972972972973
+        "labeled": 157,
+        "collapsed": 46,
+        "rate": 0.2929936305732484
       },
       "bySource": {
         "new": {
           "warned": {
-            "labeled": 63,
+            "labeled": 70,
             "collapsed": 16,
-            "rate": 0.25396825396825395
+            "rate": 0.22857142857142856
           },
           "passed": {
             "labeled": 2,
@@ -91,9 +91,9 @@
         },
         "fresh-active": {
           "warned": {
-            "labeled": 8,
-            "collapsed": 6,
-            "rate": 0.75
+            "labeled": 10,
+            "collapsed": 8,
+            "rate": 0.8
           },
           "passed": {
             "labeled": 19,
@@ -124,20 +124,20 @@
           "collapsed": 0
         },
         "top10": {
-          "labeled": 8,
-          "collapsed": 5
+          "labeled": 10,
+          "collapsed": 7
         },
         "veryNew": {
-          "labeled": 96,
-          "collapsed": 25
+          "labeled": 104,
+          "collapsed": 26
         },
         "liquidity": {
-          "labeled": 87,
+          "labeled": 94,
           "collapsed": 17
         },
         "gtScore": {
-          "labeled": 57,
-          "collapsed": 10
+          "labeled": 62,
+          "collapsed": 11
         },
         "devHolding": {
           "labeled": 1,
@@ -155,20 +155,20 @@
       "reasonScope": "all decision policies, 24 h labels"
     },
     "metrics": {
-      "tp": 22,
-      "fp": 49,
+      "tp": 24,
+      "fp": 56,
       "fn": 14,
       "tn": 9,
-      "labeled": 94,
+      "labeled": 103,
       "missing": 133,
-      "pending": 285,
-      "due": 227,
-      "coverage": 0.41409691629955947,
-      "precision": 0.30985915492957744,
-      "recall": 0.6111111111111112,
-      "f1": 0.411214953271028,
-      "fpr": 0.8448275862068966,
-      "baseRate": 0.3829787234042553
+      "pending": 286,
+      "due": 236,
+      "coverage": 0.4364406779661017,
+      "precision": 0.3,
+      "recall": 0.631578947368421,
+      "f1": 0.4067796610169492,
+      "fpr": 0.8615384615384616,
+      "baseRate": 0.36893203883495146
     },
     "metricsByPolicy": {
       "v1": {
@@ -204,95 +204,95 @@
         "baseRate": 0.2857142857142857
       },
       "v3": {
-        "tp": 22,
-        "fp": 49,
+        "tp": 24,
+        "fp": 56,
         "fn": 14,
         "tn": 9,
-        "labeled": 94,
+        "labeled": 103,
         "missing": 133,
-        "pending": 285,
-        "due": 227,
-        "coverage": 0.41409691629955947,
-        "precision": 0.30985915492957744,
-        "recall": 0.6111111111111112,
-        "f1": 0.411214953271028,
-        "fpr": 0.8448275862068966,
-        "baseRate": 0.3829787234042553
+        "pending": 286,
+        "due": 236,
+        "coverage": 0.4364406779661017,
+        "precision": 0.3,
+        "recall": 0.631578947368421,
+        "f1": 0.4067796610169492,
+        "fpr": 0.8615384615384616,
+        "baseRate": 0.36893203883495146
       }
     },
     "metricsByEndpoint": {
       "liquidity": {
-        "tp": 21,
-        "fp": 49,
+        "tp": 23,
+        "fp": 56,
         "fn": 13,
         "tn": 10,
-        "labeled": 93,
+        "labeled": 102,
         "missing": 134,
-        "pending": 285,
-        "due": 227,
-        "coverage": 0.40969162995594716,
-        "precision": 0.3,
-        "recall": 0.6176470588235294,
-        "f1": 0.40384615384615385,
-        "fpr": 0.8305084745762712,
-        "baseRate": 0.3655913978494624
+        "pending": 286,
+        "due": 236,
+        "coverage": 0.4322033898305085,
+        "precision": 0.2911392405063291,
+        "recall": 0.6388888888888888,
+        "f1": 0.4,
+        "fpr": 0.8484848484848485,
+        "baseRate": 0.35294117647058826
       },
       "price": {
-        "tp": 11,
-        "fp": 65,
+        "tp": 12,
+        "fp": 73,
         "fn": 11,
         "tn": 12,
-        "labeled": 99,
+        "labeled": 108,
         "missing": 128,
-        "pending": 285,
-        "due": 227,
-        "coverage": 0.43612334801762115,
-        "precision": 0.14473684210526316,
-        "recall": 0.5,
-        "f1": 0.22448979591836735,
-        "fpr": 0.8441558441558441,
-        "baseRate": 0.2222222222222222
+        "pending": 286,
+        "due": 236,
+        "coverage": 0.4576271186440678,
+        "precision": 0.1411764705882353,
+        "recall": 0.5217391304347826,
+        "f1": 0.2222222222222222,
+        "fpr": 0.8588235294117647,
+        "baseRate": 0.21296296296296297
       }
     },
-    "preregistered": 546,
+    "preregistered": 556,
     "proofs": {
       "onchain": 0,
-      "signed": 546
+      "signed": 556
     },
-    "total": 566,
+    "total": 576,
     "since": "2026-12-10T16:14:46.000Z",
     "rechecked": 60,
     "failedBatches": 0,
     "byVerdict": {
       "passes": {
-        "judged": 93,
+        "judged": 94,
         "labeled": 23,
         "missing": 36,
-        "pending": 34,
+        "pending": 35,
         "coverage": 0.3898305084745763,
         "liqCollapsed": 13,
         "priceCollapsed": 11,
         "collapsed": 14,
         "collapseRate": 0.6086956521739131,
         "medianLiqChange24h": -86.27595446616303,
-        "earlyLooks": 32,
-        "earlyCollapsed": 15,
+        "earlyLooks": 34,
+        "earlyCollapsed": 16,
         "earlyMedianLiqChange": -67.11321943418102
       },
       "watch": {
-        "judged": 406,
-        "labeled": 69,
+        "judged": 415,
+        "labeled": 78,
         "missing": 93,
         "pending": 244,
-        "coverage": 0.42592592592592593,
-        "liqCollapsed": 21,
-        "priceCollapsed": 11,
-        "collapsed": 22,
-        "collapseRate": 0.3188405797101449,
-        "medianLiqChange24h": -36.94111093519595,
-        "earlyLooks": 230,
-        "earlyCollapsed": 75,
-        "earlyMedianLiqChange": -30.14233933929705
+        "coverage": 0.45614035087719296,
+        "liqCollapsed": 23,
+        "priceCollapsed": 12,
+        "collapsed": 24,
+        "collapseRate": 0.3076923076923077,
+        "medianLiqChange24h": -39.238412168171216,
+        "earlyLooks": 228,
+        "earlyCollapsed": 76,
+        "earlyMedianLiqChange": -32.65003741697192
       },
       "drop": {
         "judged": 13,
@@ -305,9 +305,9 @@
         "collapsed": 0,
         "collapseRate": 0,
         "medianLiqChange24h": -46.42051430609485,
-        "earlyLooks": 5,
+        "earlyLooks": 6,
         "earlyCollapsed": 3,
-        "earlyMedianLiqChange": -99.99998789944121
+        "earlyMedianLiqChange": -99.99998373840378
       }
     },
     "byVerdictByPolicy": {
@@ -407,34 +407,34 @@
       },
       "v3": {
         "passes": {
-          "judged": 93,
+          "judged": 94,
           "labeled": 23,
           "missing": 36,
-          "pending": 34,
+          "pending": 35,
           "coverage": 0.3898305084745763,
           "liqCollapsed": 13,
           "priceCollapsed": 11,
           "collapsed": 14,
           "collapseRate": 0.6086956521739131,
           "medianLiqChange24h": -86.27595446616303,
-          "earlyLooks": 32,
-          "earlyCollapsed": 15,
+          "earlyLooks": 34,
+          "earlyCollapsed": 16,
           "earlyMedianLiqChange": -67.11321943418102
         },
         "watch": {
-          "judged": 406,
-          "labeled": 69,
+          "judged": 415,
+          "labeled": 78,
           "missing": 93,
           "pending": 244,
-          "coverage": 0.42592592592592593,
-          "liqCollapsed": 21,
-          "priceCollapsed": 11,
-          "collapsed": 22,
-          "collapseRate": 0.3188405797101449,
-          "medianLiqChange24h": -36.94111093519595,
-          "earlyLooks": 230,
-          "earlyCollapsed": 75,
-          "earlyMedianLiqChange": -30.14233933929705
+          "coverage": 0.45614035087719296,
+          "liqCollapsed": 23,
+          "priceCollapsed": 12,
+          "collapsed": 24,
+          "collapseRate": 0.3076923076923077,
+          "medianLiqChange24h": -39.238412168171216,
+          "earlyLooks": 228,
+          "earlyCollapsed": 76,
+          "earlyMedianLiqChange": -32.65003741697192
         },
         "drop": {
           "judged": 13,
@@ -447,13 +447,31 @@
           "collapsed": 0,
           "collapseRate": 0,
           "medianLiqChange24h": -46.42051430609485,
-          "earlyLooks": 5,
+          "earlyLooks": 6,
           "earlyCollapsed": 3,
-          "earlyMedianLiqChange": -99.99998789944121
+          "earlyMedianLiqChange": -99.99998373840378
         }
       }
     },
     "recentCollapses": [
+      {
+        "symbol": "STARLINK",
+        "verdict": "watch",
+        "policy": "v3",
+        "at": "2026-12-13T07:31:33.233Z",
+        "liqChange": -99.99999129518035,
+        "priceChange": 9208.201839111254,
+        "link": "https://www.geckoterminal.com/solana/pools/Ao2xjy2cJB3QY6168FQZSp7grdYQqkpQSk2AuD6amfQQ"
+      },
+      {
+        "symbol": "FIGHT",
+        "verdict": "watch",
+        "policy": "v3",
+        "at": "2026-12-13T07:31:33.233Z",
+        "liqChange": -90.10410864301221,
+        "priceChange": -97.29416036776183,
+        "link": "https://www.geckoterminal.com/solana/pools/CovUieBXKCQWqs2PHBVw3TWgTBQ7UuouUMvyEQMUsZoW"
+      },
       {
         "symbol": "ZKOIN",
         "verdict": "passes",
@@ -480,29 +498,83 @@
         "liqChange": -94.07374368992927,
         "priceChange": -99.0436887913583,
         "link": "https://www.geckoterminal.com/solana/pools/CeGTW8UpPfBedBfXLABrbwSxMEFn5XmVfiuxcrZLjRtg"
-      },
-      {
-        "symbol": "菜猫猫",
-        "verdict": "watch",
-        "policy": "v3",
-        "at": "2026-12-13T07:19:20.589Z",
-        "liqChange": -99.99997291653841,
-        "priceChange": -58.86240971503099,
-        "link": "https://www.geckoterminal.com/solana/pools/BdGaRuPoNVVQU5nJVTgxmqZAAQfUVkvQEgyGSkWRv7UD"
-      },
-      {
-        "symbol": "ZKOIN",
-        "verdict": "watch",
-        "policy": "v3",
-        "at": "2026-12-13T07:19:20.589Z",
-        "liqChange": -89.09002149467533,
-        "priceChange": -88.47696381145239,
-        "link": "https://www.geckoterminal.com/solana/pools/6ENpefuAWgpQxvBG7otBPMvMXiE2AxL4E9LJf4hAxtJ4"
       }
     ],
     "rule": "Each call is labeled once, from the re-check closest to 24 h inside 24 h ± 2 h, and the label is then frozen (policy v2.1-24h). Liquidity collapse means liquidity fell by more than 80%, price collapse that the price fell by more than 90%. From decision policy v3 on, each endpoint needs a valid baseline and measurement: a call is a collapse if a valid endpoint collapsed, a non-collapse only if both endpoints are valid and held, otherwise MISSING. A pool that could not be fetched in its window is MISSING and counts as neither"
   },
   "pools": [
+    {
+      "name": "UGR / SOL",
+      "source": "fresh-active",
+      "mint": "wS74KapwKzgAJKR3uTA4dCDAVAbK5u4VTTiecDppump",
+      "poolAddress": "26cP8Hj5g7B6MzNriuK8XVDm9eMLnbEQBGjfKihh3XqX",
+      "dex": "pumpswap",
+      "symbol": "UGR",
+      "createdAt": "2026-12-14T00:49:32Z",
+      "ageMinutes": 623.2828666666667,
+      "liquidityUsd": 2590185.626,
+      "volume24h": 1302388.59162729,
+      "fdvUsd": 1650244456.80764,
+      "priceUsd": 1.650248081,
+      "buys1h": 14883,
+      "sells1h": 1166,
+      "gtScore": 85.97402597402598,
+      "links": {
+        "pool": "https://www.geckoterminal.com/solana/pools/26cP8Hj5g7B6MzNriuK8XVDm9eMLnbEQBGjfKihh3XqX",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/26cP8Hj5g7B6MzNriuK8XVDm9eMLnbEQBGjfKihh3XqX",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/wS74KapwKzgAJKR3uTA4dCDAVAbK5u4VTTiecDppump",
+        "solscan": "https://solscan.io/token/wS74KapwKzgAJKR3uTA4dCDAVAbK5u4VTTiecDppump",
+        "holders": "https://solscan.io/token/wS74KapwKzgAJKR3uTA4dCDAVAbK5u4VTTiecDppump#holders"
+      },
+      "coingeckoCoinId": null,
+      "holderCount": 4339,
+      "cgTop10Pct": 0.4352,
+      "developer": "7FEzL7DTxoivdGQns4sRvmQ6j4qjfgQyUESyZUeJNg4M",
+      "cgSecurity": {
+        "mint": "no",
+        "freeze": "no",
+        "honeypot": "unknown",
+        "devPct": 0
+      },
+      "tradeCheck": {
+        "trades": 300,
+        "buys": 281,
+        "sells": 19,
+        "uniqueBuyers": 250,
+        "uniqueSellers": 19,
+        "sellUsd": 0.13202398091873113,
+        "devSellUsd": 0
+      },
+      "onchain": {
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "top10Pct": 0.4352,
+        "top10Source": "coingecko",
+        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
+        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+      },
+      "crossCheck": {
+        "mint": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        },
+        "freeze": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        }
+      },
+      "dataQuality": {
+        "mintCheck": "ok",
+        "tokenInfo": "ok",
+        "trades": "ok",
+        "complete": true
+      },
+      "flags": [],
+      "score": 0,
+      "verdict": "passes"
+    },
     {
       "name": "Punch / SOL",
       "source": "trending",
@@ -511,13 +583,13 @@
       "dex": "pumpswap",
       "symbol": "Punch",
       "createdAt": "2026-02-05T09:01:05Z",
-      "ageMinutes": 449299.13763333333,
-      "liquidityUsd": 306040.6387,
-      "volume24h": 2318856.18435751,
-      "fdvUsd": 1889066.85445425,
-      "priceUsd": 0.00190832464372686,
-      "buys1h": 127,
-      "sells1h": 109,
+      "ageMinutes": 449411.7328666667,
+      "liquidityUsd": 281741.6976,
+      "volume24h": 2312587.91779254,
+      "fdvUsd": 1593382.57109883,
+      "priceUsd": 0.001557847926808296,
+      "buys1h": 336,
+      "sells1h": 201,
       "gtScore": 91.68831168831169,
       "links": {
         "pool": "https://www.geckoterminal.com/solana/pools/A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq",
@@ -527,8 +599,8 @@
         "holders": "https://solscan.io/token/NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump#holders"
       },
       "coingeckoCoinId": "punch-2",
-      "holderCount": 31560,
-      "cgTop10Pct": 18.6108,
+      "holderCount": 31582,
+      "cgTop10Pct": 19.5449,
       "developer": "A8Z1ejQGk45EJibBPJviWnM3UvwKSuYun53nSCkWKM52",
       "cgSecurity": {
         "mint": "no",
@@ -539,7 +611,7 @@
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 18.6108,
+        "top10Pct": 19.5449,
         "top10Source": "coingecko",
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
         "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
@@ -567,6 +639,79 @@
       "verdict": "passes"
     },
     {
+      "name": "DOOMSDAY / SOL",
+      "source": "fresh-active",
+      "mint": "wz7JHJpFPbWLipimUoLtzvCHihLkvRk1RAjZrrupump",
+      "poolAddress": "FW5rtUAyUH7VarZyJUjdKbuhvaFRynq7UVrRsCszYuU3",
+      "dex": "pumpswap",
+      "symbol": "DOOMSDAY",
+      "createdAt": "2026-12-14T02:21:50Z",
+      "ageMinutes": 530.9828666666667,
+      "liquidityUsd": 250032.0183,
+      "volume24h": 121143.933096198,
+      "fdvUsd": 15657381.3834185,
+      "priceUsd": 0.01565844774,
+      "buys1h": 9886,
+      "sells1h": 9160,
+      "gtScore": 77.24675324675326,
+      "links": {
+        "pool": "https://www.geckoterminal.com/solana/pools/FW5rtUAyUH7VarZyJUjdKbuhvaFRynq7UVrRsCszYuU3",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/FW5rtUAyUH7VarZyJUjdKbuhvaFRynq7UVrRsCszYuU3",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/wz7JHJpFPbWLipimUoLtzvCHihLkvRk1RAjZrrupump",
+        "solscan": "https://solscan.io/token/wz7JHJpFPbWLipimUoLtzvCHihLkvRk1RAjZrrupump",
+        "holders": "https://solscan.io/token/wz7JHJpFPbWLipimUoLtzvCHihLkvRk1RAjZrrupump#holders"
+      },
+      "coingeckoCoinId": null,
+      "holderCount": 2026,
+      "cgTop10Pct": 1.2536,
+      "developer": "7WiqgDxXkx7pvaNX3sc82acwg7UBXu7UPBEcWdH1MfZi",
+      "cgSecurity": {
+        "mint": "no",
+        "freeze": "no",
+        "honeypot": "unknown",
+        "devPct": 0
+      },
+      "onBondingCurve": true,
+      "tradeCheck": {
+        "trades": 300,
+        "buys": 207,
+        "sells": 93,
+        "uniqueBuyers": 177,
+        "uniqueSellers": 93,
+        "sellUsd": 3.9801118096586694,
+        "devSellUsd": 0
+      },
+      "onchain": {
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "top10Pct": 1.2536,
+        "top10Source": "coingecko",
+        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
+        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+      },
+      "crossCheck": {
+        "mint": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        },
+        "freeze": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        }
+      },
+      "dataQuality": {
+        "mintCheck": "ok",
+        "tokenInfo": "ok",
+        "trades": "ok",
+        "complete": true
+      },
+      "flags": [],
+      "score": 0,
+      "verdict": "passes"
+    },
+    {
       "name": "PENGUIN / SOL",
       "source": "trending",
       "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump",
@@ -574,14 +719,14 @@
       "dex": "pumpswap",
       "symbol": "PENGUIN",
       "createdAt": "2026-01-16T19:29:12Z",
-      "ageMinutes": 477471.0209666667,
-      "liquidityUsd": 209310.9203,
-      "volume24h": 810793.307507273,
-      "fdvUsd": 1466032.93170451,
-      "priceUsd": 0.0014662025045683582,
-      "buys1h": 68,
-      "sells1h": 78,
-      "gtScore": 78.18181818181819,
+      "ageMinutes": 477583.6162,
+      "liquidityUsd": 229064.4013,
+      "volume24h": 826067.188065368,
+      "fdvUsd": 1736260.72195991,
+      "priceUsd": 0.0017364615522129565,
+      "buys1h": 154,
+      "sells1h": 190,
+      "gtScore": 83.37662337662339,
       "links": {
         "pool": "https://www.geckoterminal.com/solana/pools/DRAf8QxQY86h7yeHdo9GytXAF6GoTTT8oZjknwXV6dCS",
         "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/DRAf8QxQY86h7yeHdo9GytXAF6GoTTT8oZjknwXV6dCS",
@@ -590,8 +735,8 @@
         "holders": "https://solscan.io/token/8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump#holders"
       },
       "coingeckoCoinId": "nietzschean-penguin",
-      "holderCount": 38461,
-      "cgTop10Pct": 38.1637,
+      "holderCount": 38433,
+      "cgTop10Pct": 37.62,
       "developer": "EYfdt8cNFyyTEJKp18dcoVbgUHDnM1SK3bT2uKj9XXHc",
       "cgSecurity": {
         "mint": "no",
@@ -602,7 +747,7 @@
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 38.1637,
+        "top10Pct": 37.62,
         "top10Source": "coingecko",
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
         "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
@@ -637,13 +782,13 @@
       "dex": "pumpswap",
       "symbol": "BROK",
       "createdAt": "2026-12-12T08:11:11Z",
-      "ageMinutes": 2949.0376333333334,
-      "liquidityUsd": 106534.6119,
-      "volume24h": 4076736.17371756,
-      "fdvUsd": 1066484.80553818,
-      "priceUsd": 0.0010969875768183047,
-      "buys1h": 327,
-      "sells1h": 280,
+      "ageMinutes": 3061.632866666667,
+      "liquidityUsd": 109289.6239,
+      "volume24h": 4142677.18509441,
+      "fdvUsd": 1143351.03134916,
+      "priceUsd": 0.0011764195571213234,
+      "buys1h": 115,
+      "sells1h": 213,
       "gtScore": 72.98701298701299,
       "links": {
         "pool": "https://www.geckoterminal.com/solana/pools/2hAZAsB63kGThF2BvhoMxoSUGWk8mvkdWudVXGNLLKQ4",
@@ -653,8 +798,8 @@
         "holders": "https://solscan.io/token/2eqFvLZTCUNxNPSKVdcpjFPuudvP44fHSQVJHyVgETCH#holders"
       },
       "coingeckoCoinId": null,
-      "holderCount": 5477,
-      "cgTop10Pct": 22.4974,
+      "holderCount": 5658,
+      "cgTop10Pct": 21.15,
       "developer": null,
       "cgSecurity": {
         "mint": null,
@@ -665,7 +810,7 @@
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 22.4974,
+        "top10Pct": 21.15,
         "top10Source": "coingecko",
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
         "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
@@ -689,14 +834,14 @@
       "dex": "pumpswap",
       "symbol": "SI-01",
       "createdAt": "2026-12-13T23:46:37Z",
-      "ageMinutes": 573.6043,
-      "liquidityUsd": 78521.4796,
-      "volume24h": 2174355.09515493,
-      "fdvUsd": 1331816.38371174,
-      "priceUsd": 0.001338239807,
-      "buys1h": 8090,
-      "sells1h": 3641,
-      "gtScore": 72.2077922077922,
+      "ageMinutes": 686.1995333333333,
+      "liquidityUsd": 61106.6892,
+      "volume24h": 2406081.9201456,
+      "fdvUsd": 787966.288577038,
+      "priceUsd": 0.0007917666931,
+      "buys1h": 3717,
+      "sells1h": 2210,
+      "gtScore": 78.44155844155843,
       "links": {
         "pool": "https://www.geckoterminal.com/solana/pools/4jZBS3pB4ZcUBtp43cZBP6P1ZF2cdowKK32vEd83mJTf",
         "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/4jZBS3pB4ZcUBtp43cZBP6P1ZF2cdowKK32vEd83mJTf",
@@ -705,8 +850,8 @@
         "holders": "https://solscan.io/token/BgbZcbdbcdfigFtdqQjYzBSoJMUY8akNhdRMStzPpump#holders"
       },
       "coingeckoCoinId": null,
-      "holderCount": 4823,
-      "cgTop10Pct": 17.7038,
+      "holderCount": 11822,
+      "cgTop10Pct": 18.6461,
       "developer": "Fyod7DTnRkNALxUDJAdMpKDxHs2CU32bRqv2GRNnRUWE",
       "cgSecurity": {
         "mint": "no",
@@ -716,17 +861,17 @@
       },
       "tradeCheck": {
         "trades": 300,
-        "buys": 275,
-        "sells": 25,
-        "uniqueBuyers": 261,
-        "uniqueSellers": 20,
-        "sellUsd": 2045.6137775506727,
+        "buys": 178,
+        "sells": 122,
+        "uniqueBuyers": 53,
+        "uniqueSellers": 36,
+        "sellUsd": 122.32160645052826,
         "devSellUsd": 0
       },
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 17.7038,
+        "top10Pct": 18.6461,
         "top10Source": "coingecko",
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
         "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
@@ -754,67 +899,56 @@
       "verdict": "passes"
     },
     {
-      "name": "Snowloop / SOL",
+      "name": "ORDILINK / WBTC",
       "source": "fresh-active",
-      "mint": "6exBe7DWtZrpJvwELS6tHFkp42LXY5qisxVeCZBipump",
-      "poolAddress": "9gVJrN9UtQ5qkqTwXiU5AimGP2v9mgbGoDBNC7d8V3ZX",
+      "mint": "5yRkPBvmENw8xZ8ckW2PhTsc4i9PDq1Qn9cwMJksETCH",
+      "poolAddress": "52Kh39tk2Y6vSEg4L74vM67gBuh1ox2jp4MnPhrzcvPW",
       "dex": "pumpswap",
-      "symbol": "Snowloop",
-      "createdAt": "2026-12-14T00:57:06Z",
-      "ageMinutes": 503.1209666666667,
-      "liquidityUsd": 56335.7552,
-      "volume24h": 1733147.77665192,
-      "fdvUsd": 685121.864281707,
-      "priceUsd": 0.0006909584345,
-      "buys1h": 14214,
-      "sells1h": 3147,
-      "gtScore": 78.18181818181819,
+      "symbol": "ORDILINK",
+      "createdAt": "2026-12-13T16:40:45Z",
+      "ageMinutes": 1112.0662,
+      "liquidityUsd": 52382.6852,
+      "volume24h": 2406053.53056833,
+      "fdvUsd": 288028.892695481,
+      "priceUsd": 0.0003064268408,
+      "buys1h": 142,
+      "sells1h": 144,
+      "gtScore": 65.71428571428571,
       "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/9gVJrN9UtQ5qkqTwXiU5AimGP2v9mgbGoDBNC7d8V3ZX",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/9gVJrN9UtQ5qkqTwXiU5AimGP2v9mgbGoDBNC7d8V3ZX",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/6exBe7DWtZrpJvwELS6tHFkp42LXY5qisxVeCZBipump",
-        "solscan": "https://solscan.io/token/6exBe7DWtZrpJvwELS6tHFkp42LXY5qisxVeCZBipump",
-        "holders": "https://solscan.io/token/6exBe7DWtZrpJvwELS6tHFkp42LXY5qisxVeCZBipump#holders"
+        "pool": "https://www.geckoterminal.com/solana/pools/52Kh39tk2Y6vSEg4L74vM67gBuh1ox2jp4MnPhrzcvPW",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/52Kh39tk2Y6vSEg4L74vM67gBuh1ox2jp4MnPhrzcvPW",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/5yRkPBvmENw8xZ8ckW2PhTsc4i9PDq1Qn9cwMJksETCH",
+        "solscan": "https://solscan.io/token/5yRkPBvmENw8xZ8ckW2PhTsc4i9PDq1Qn9cwMJksETCH",
+        "holders": "https://solscan.io/token/5yRkPBvmENw8xZ8ckW2PhTsc4i9PDq1Qn9cwMJksETCH#holders"
       },
       "coingeckoCoinId": null,
-      "holderCount": 10168,
-      "cgTop10Pct": 19.3677,
-      "developer": "7ncGa8Y9pBeMzCcMSPdw7KGVTnSb3SCmngArpuPkuf6M",
+      "holderCount": 2632,
+      "cgTop10Pct": 24.842,
+      "developer": null,
       "cgSecurity": {
-        "mint": "no",
-        "freeze": "no",
+        "mint": null,
+        "freeze": null,
         "honeypot": "unknown",
-        "devPct": 0
+        "devPct": null
       },
       "tradeCheck": {
         "trades": 300,
-        "buys": 168,
-        "sells": 132,
-        "uniqueBuyers": 32,
-        "uniqueSellers": 46,
-        "sellUsd": 5724.617101699224,
+        "buys": 147,
+        "sells": 153,
+        "uniqueBuyers": 98,
+        "uniqueSellers": 121,
+        "sellUsd": 13726.580858783487,
         "devSellUsd": 0
       },
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 19.3677,
+        "top10Pct": 24.842,
         "top10Source": "coingecko",
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
         "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
       },
-      "crossCheck": {
-        "mint": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        },
-        "freeze": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        }
-      },
+      "crossCheck": null,
       "dataQuality": {
         "mintCheck": "ok",
         "tokenInfo": "ok",
@@ -833,13 +967,13 @@
       "dex": "pumpswap",
       "symbol": "WEIGHTS",
       "createdAt": "2026-12-14T03:06:36Z",
-      "ageMinutes": 373.6209666666667,
-      "liquidityUsd": 47661.186,
-      "volume24h": 2902614.03098629,
-      "fdvUsd": 413365.921535971,
-      "priceUsd": 0.0004211083379,
-      "buys1h": 3176,
-      "sells1h": 1800,
+      "ageMinutes": 486.2162,
+      "liquidityUsd": 41355.5665,
+      "volume24h": 3046170.0262764,
+      "fdvUsd": 313708.153546378,
+      "priceUsd": 0.0003195839624,
+      "buys1h": 954,
+      "sells1h": 600,
       "gtScore": 71.94805194805195,
       "links": {
         "pool": "https://www.geckoterminal.com/solana/pools/54NzyRGco2qrCMkXEvMDeNwprTPGfTL1bn8xN532tcWs",
@@ -849,8 +983,8 @@
         "holders": "https://solscan.io/token/9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump#holders"
       },
       "coingeckoCoinId": null,
-      "holderCount": 2693,
-      "cgTop10Pct": 25.7936,
+      "holderCount": 2757,
+      "cgTop10Pct": 26.9222,
       "developer": "9XqmRCfUVGUgDuWP4sJioT2gRe1748AMN8vwchsYrHX4",
       "cgSecurity": {
         "mint": "no",
@@ -860,161 +994,17 @@
       },
       "tradeCheck": {
         "trades": 300,
-        "buys": 195,
-        "sells": 105,
-        "uniqueBuyers": 104,
-        "uniqueSellers": 70,
-        "sellUsd": 3376.89531539521,
+        "buys": 174,
+        "sells": 126,
+        "uniqueBuyers": 109,
+        "uniqueSellers": 98,
+        "sellUsd": 4720.839444097469,
         "devSellUsd": 0
       },
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 25.7936,
-        "top10Source": "coingecko",
-        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
-        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
-      },
-      "crossCheck": {
-        "mint": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        },
-        "freeze": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        }
-      },
-      "dataQuality": {
-        "mintCheck": "ok",
-        "tokenInfo": "ok",
-        "trades": "ok",
-        "complete": true
-      },
-      "flags": [],
-      "score": 0,
-      "verdict": "passes"
-    },
-    {
-      "name": "GCAT / SOL",
-      "source": "fresh-active",
-      "mint": "4F3GzggqKquHDUkVXCqv6L1Mp9RjpyrdK4tsmp9Ypump",
-      "poolAddress": "9uyQxRzdGVzpBNxpoLJWrY9Vf9BGy9sowUFypNYPjTA3",
-      "dex": "pumpswap",
-      "symbol": "GCAT",
-      "createdAt": "2026-12-14T08:02:32Z",
-      "ageMinutes": 77.68763333333334,
-      "liquidityUsd": 46432.7124,
-      "volume24h": 1159348.3525882,
-      "fdvUsd": 461281.617782287,
-      "priceUsd": 0.0004664434949,
-      "buys1h": 13589,
-      "sells1h": 4824,
-      "gtScore": 47.96811688311688,
-      "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/9uyQxRzdGVzpBNxpoLJWrY9Vf9BGy9sowUFypNYPjTA3",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/9uyQxRzdGVzpBNxpoLJWrY9Vf9BGy9sowUFypNYPjTA3",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/4F3GzggqKquHDUkVXCqv6L1Mp9RjpyrdK4tsmp9Ypump",
-        "solscan": "https://solscan.io/token/4F3GzggqKquHDUkVXCqv6L1Mp9RjpyrdK4tsmp9Ypump",
-        "holders": "https://solscan.io/token/4F3GzggqKquHDUkVXCqv6L1Mp9RjpyrdK4tsmp9Ypump#holders"
-      },
-      "coingeckoCoinId": null,
-      "holderCount": 1525,
-      "cgTop10Pct": 11.3637,
-      "developer": "DunBdJoMiU9N45af7bahyN1a1jhQZHyKu3wY6Pme5jf9",
-      "cgSecurity": {
-        "mint": "no",
-        "freeze": "no",
-        "honeypot": "unknown",
-        "devPct": 0
-      },
-      "tradeCheck": {
-        "trades": 300,
-        "buys": 234,
-        "sells": 66,
-        "uniqueBuyers": 160,
-        "uniqueSellers": 59,
-        "sellUsd": 8189.235503982491,
-        "devSellUsd": 0
-      },
-      "onchain": {
-        "mintAuthority": null,
-        "freezeAuthority": null,
-        "top10Pct": 11.3637,
-        "top10Source": "coingecko",
-        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
-        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
-      },
-      "crossCheck": {
-        "mint": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        },
-        "freeze": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        }
-      },
-      "dataQuality": {
-        "mintCheck": "ok",
-        "tokenInfo": "ok",
-        "trades": "ok",
-        "complete": true
-      },
-      "flags": [],
-      "score": 0,
-      "verdict": "passes"
-    },
-    {
-      "name": "Dogeball / SOL",
-      "source": "fresh-active",
-      "mint": "42obczZ5kJpSpyqUGpvvo9f4up6Csvk6pXbQmtXKpump",
-      "poolAddress": "DMrQLfghg2VTDkZ9Qxbepp4fYrnU6JNBP4jPgJqHHUnT",
-      "dex": "pumpswap",
-      "symbol": "Dogeball",
-      "createdAt": "2026-12-14T01:58:12Z",
-      "ageMinutes": 442.02096666666665,
-      "liquidityUsd": 21436.9633,
-      "volume24h": 1293712.93622476,
-      "fdvUsd": 109499.371471566,
-      "priceUsd": 0.0001099664045,
-      "buys1h": 6658,
-      "sells1h": 4610,
-      "gtScore": 70.82259740259741,
-      "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/DMrQLfghg2VTDkZ9Qxbepp4fYrnU6JNBP4jPgJqHHUnT",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/DMrQLfghg2VTDkZ9Qxbepp4fYrnU6JNBP4jPgJqHHUnT",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/42obczZ5kJpSpyqUGpvvo9f4up6Csvk6pXbQmtXKpump",
-        "solscan": "https://solscan.io/token/42obczZ5kJpSpyqUGpvvo9f4up6Csvk6pXbQmtXKpump",
-        "holders": "https://solscan.io/token/42obczZ5kJpSpyqUGpvvo9f4up6Csvk6pXbQmtXKpump#holders"
-      },
-      "coingeckoCoinId": null,
-      "holderCount": 10999,
-      "cgTop10Pct": 13.8048,
-      "developer": "EGGuvXireJ5CVbpBpkAFNFeo3x9yBG16P6ztQGcrYP9n",
-      "cgSecurity": {
-        "mint": "no",
-        "freeze": "no",
-        "honeypot": "unknown",
-        "devPct": 0
-      },
-      "tradeCheck": {
-        "trades": 300,
-        "buys": 171,
-        "sells": 129,
-        "uniqueBuyers": 17,
-        "uniqueSellers": 34,
-        "sellUsd": 1339.095662992805,
-        "devSellUsd": 0
-      },
-      "onchain": {
-        "mintAuthority": null,
-        "freezeAuthority": null,
-        "top10Pct": 13.8048,
+        "top10Pct": 26.9222,
         "top10Source": "coingecko",
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
         "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
@@ -1049,13 +1039,13 @@
       "dex": "pumpswap",
       "symbol": "BRUME",
       "createdAt": "2026-12-13T11:04:06Z",
-      "ageMinutes": 1336.1209666666666,
-      "liquidityUsd": 12215.7008,
-      "volume24h": 1480104.46923758,
-      "fdvUsd": 32107.8553319671,
-      "priceUsd": 0.0000328985582299897,
-      "buys1h": 134,
-      "sells1h": 106,
+      "ageMinutes": 1448.7162,
+      "liquidityUsd": 13519.0257,
+      "volume24h": 1372589.50210009,
+      "fdvUsd": 38575.0838410562,
+      "priceUsd": 0.00003952505170099589,
+      "buys1h": 55,
+      "sells1h": 95,
       "gtScore": 56.695616883116884,
       "links": {
         "pool": "https://www.geckoterminal.com/solana/pools/A98T6KbEJwYEdeQu9D5xr8nXraRRhR8PrivxSZiTssFm",
@@ -1065,8 +1055,8 @@
         "holders": "https://solscan.io/token/6rSz9pv4bBiNKu8vp6o53SLH6mcLkNhoTHUgVHrZpump#holders"
       },
       "coingeckoCoinId": null,
-      "holderCount": 987,
-      "cgTop10Pct": 41.9573,
+      "holderCount": 935,
+      "cgTop10Pct": 40.8543,
       "developer": "Bvk2LusibuFUwc5xhgTLK2afhvHixQJPbtZ4VeGJNamS",
       "cgSecurity": {
         "mint": "no",
@@ -1077,7 +1067,7 @@
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 41.9573,
+        "top10Pct": 40.8543,
         "top10Source": "coingecko",
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
         "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
@@ -1112,13 +1102,13 @@
       "dex": "pumpswap",
       "symbol": "AgenC",
       "createdAt": "2026-05-01T00:05:27Z",
-      "ageMinutes": 327434.7709666667,
-      "liquidityUsd": 185065.0847,
-      "volume24h": 1238017.79500866,
-      "fdvUsd": 2465024.41229619,
-      "priceUsd": 0.002465247877414443,
-      "buys1h": 318,
-      "sells1h": 171,
+      "ageMinutes": 327547.3662,
+      "liquidityUsd": 177394.0268,
+      "volume24h": 1248067.4394657,
+      "fdvUsd": 2253673.62012355,
+      "priceUsd": 0.0022622392560227235,
+      "buys1h": 376,
+      "sells1h": 108,
       "gtScore": 78.92129870129871,
       "links": {
         "pool": "https://www.geckoterminal.com/solana/pools/BUMh6YebpBvAh4by4oTGJUvzQ9CvH6dqPgrZvXFDMwC1",
@@ -1128,8 +1118,8 @@
         "holders": "https://solscan.io/token/5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump#holders"
       },
       "coingeckoCoinId": "agenc",
-      "holderCount": 5915,
-      "cgTop10Pct": 59.102,
+      "holderCount": 6026,
+      "cgTop10Pct": 59.2059,
       "developer": "FtVq2huUhU33TNmEbmEQb4kwDEfZeU9tFvBgk7mwWnBx",
       "cgSecurity": {
         "mint": "no",
@@ -1141,7 +1131,7 @@
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 59.102,
+        "top10Pct": 59.2059,
         "top10Source": "coingecko",
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
         "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
@@ -1167,7 +1157,7 @@
       "flags": [
         {
           "level": "medium",
-          "text": "Top 10 accounts hold 59.1% of supply (rule: ≤ 50%; token is still on its launchpad bonding curve, which inflates this)",
+          "text": "Top 10 accounts hold 59.2% of supply (rule: ≤ 50%; token is still on its launchpad bonding curve, which inflates this)",
           "src": "https://solscan.io/token/5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump#holders"
         }
       ],
@@ -1175,51 +1165,51 @@
       "verdict": "watch"
     },
     {
-      "name": "Starknet / SOL",
+      "name": "CURSE / SOL",
       "source": "fresh-active",
-      "mint": "9RZYzE1pHxaQXU8dBbQiNWsQhX54eCMEeTW5Pq7UX7oP",
-      "poolAddress": "6a2cRBZkxCWxbYo7s1ihXUwa8vpWmo2CFJo4rRwGPTFR",
+      "mint": "4tbJmEfkMaHbquYp2YJssh1YAbKX9JkaoMeR1PYoLTAC",
+      "poolAddress": "AwPVEHhACjxCuZZtk9sF4skXrFBk8PA5JfhGEKtXKmzm",
       "dex": "pumpswap",
-      "symbol": "Starknet",
-      "createdAt": "2026-12-14T03:06:34Z",
-      "ageMinutes": 373.6543,
-      "liquidityUsd": 178050.4453,
-      "volume24h": 23456399.9619901,
-      "fdvUsd": 533234.913387822,
-      "priceUsd": 0.0005332349138,
-      "buys1h": 9193,
-      "sells1h": 5671,
-      "gtScore": 33.63636363636363,
+      "symbol": "CURSE",
+      "createdAt": "2026-12-14T10:42:10Z",
+      "ageMinutes": 30.649533333333334,
+      "liquidityUsd": 143666.7657,
+      "volume24h": 1280545.79038576,
+      "fdvUsd": 78461.10738,
+      "priceUsd": 0.00007846110738,
+      "buys1h": 3148,
+      "sells1h": 1790,
+      "gtScore": 79.74025974025975,
       "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/6a2cRBZkxCWxbYo7s1ihXUwa8vpWmo2CFJo4rRwGPTFR",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/6a2cRBZkxCWxbYo7s1ihXUwa8vpWmo2CFJo4rRwGPTFR",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/9RZYzE1pHxaQXU8dBbQiNWsQhX54eCMEeTW5Pq7UX7oP",
-        "solscan": "https://solscan.io/token/9RZYzE1pHxaQXU8dBbQiNWsQhX54eCMEeTW5Pq7UX7oP",
-        "holders": "https://solscan.io/token/9RZYzE1pHxaQXU8dBbQiNWsQhX54eCMEeTW5Pq7UX7oP#holders"
+        "pool": "https://www.geckoterminal.com/solana/pools/AwPVEHhACjxCuZZtk9sF4skXrFBk8PA5JfhGEKtXKmzm",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/AwPVEHhACjxCuZZtk9sF4skXrFBk8PA5JfhGEKtXKmzm",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/4tbJmEfkMaHbquYp2YJssh1YAbKX9JkaoMeR1PYoLTAC",
+        "solscan": "https://solscan.io/token/4tbJmEfkMaHbquYp2YJssh1YAbKX9JkaoMeR1PYoLTAC",
+        "holders": "https://solscan.io/token/4tbJmEfkMaHbquYp2YJssh1YAbKX9JkaoMeR1PYoLTAC#holders"
       },
       "coingeckoCoinId": null,
-      "holderCount": 2945,
-      "cgTop10Pct": 72.729,
-      "developer": "CCjgjRqMTTU38TmBaLvctabFrkLSYVfRfhY1qRoyfCr6",
+      "holderCount": 472,
+      "cgTop10Pct": 98.0082,
+      "developer": "7AgpwiTurLSDKvkPGQ6aBeAQLtqSrcrHCzmf4syo6rB7",
       "cgSecurity": {
         "mint": "no",
         "freeze": "no",
         "honeypot": "unknown",
-        "devPct": 32.74
+        "devPct": 0
       },
       "tradeCheck": {
         "trades": 300,
-        "buys": 204,
-        "sells": 96,
-        "uniqueBuyers": 117,
-        "uniqueSellers": 9,
-        "sellUsd": 52556.014172056035,
+        "buys": 190,
+        "sells": 110,
+        "uniqueBuyers": 74,
+        "uniqueSellers": 20,
+        "sellUsd": 37450.2222915329,
         "devSellUsd": 0
       },
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 72.729,
+        "top10Pct": 98.0082,
         "top10Source": "coingecko",
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
         "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
@@ -1245,16 +1235,11 @@
       "flags": [
         {
           "level": "medium",
-          "text": "Top 10 accounts hold 72.7% of supply (rule: ≤ 50%)",
-          "src": "https://solscan.io/token/9RZYzE1pHxaQXU8dBbQiNWsQhX54eCMEeTW5Pq7UX7oP#holders"
-        },
-        {
-          "level": "medium",
-          "text": "Developer wallet holds 32.7% of supply (rule: ≤ 20%)",
-          "src": "https://www.geckoterminal.com/solana/tokens/9RZYzE1pHxaQXU8dBbQiNWsQhX54eCMEeTW5Pq7UX7oP"
+          "text": "Top 10 accounts hold 98.0% of supply (rule: ≤ 50%)",
+          "src": "https://solscan.io/token/4tbJmEfkMaHbquYp2YJssh1YAbKX9JkaoMeR1PYoLTAC#holders"
         }
       ],
-      "score": 4,
+      "score": 2,
       "verdict": "watch"
     },
     {
@@ -1265,14 +1250,14 @@
       "dex": "pumpswap",
       "symbol": "snowball",
       "createdAt": "2025-12-18T17:58:34Z",
-      "ageMinutes": 519321.6543,
-      "liquidityUsd": 109987.0869,
-      "volume24h": 884980.52857529,
-      "fdvUsd": 445597.625573993,
-      "priceUsd": 0.00047406809061139443,
-      "buys1h": 77,
-      "sells1h": 112,
-      "gtScore": 34.935064935064936,
+      "ageMinutes": 519434.24953333335,
+      "liquidityUsd": 131494.0014,
+      "volume24h": 998934.697312926,
+      "fdvUsd": 642302.403346194,
+      "priceUsd": 0.0006833408807586387,
+      "buys1h": 560,
+      "sells1h": 306,
+      "gtScore": 36.493506493506494,
       "links": {
         "pool": "https://www.geckoterminal.com/solana/pools/4KfHWqcSJWsrTq19FLzFYm3cGN4oASAj7ZCiUoFx16KS",
         "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/4KfHWqcSJWsrTq19FLzFYm3cGN4oASAj7ZCiUoFx16KS",
@@ -1281,8 +1266,8 @@
         "holders": "https://solscan.io/token/Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump#holders"
       },
       "coingeckoCoinId": "snowball-3",
-      "holderCount": 8454,
-      "cgTop10Pct": 57.1094,
+      "holderCount": 8573,
+      "cgTop10Pct": 54.8182,
       "developer": "GYrPAaSNLuyrtAkwsC5pvBXekS15PCrXJcR1UAPkWxs6",
       "cgSecurity": {
         "mint": "no",
@@ -1293,7 +1278,7 @@
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 57.1094,
+        "top10Pct": 54.8182,
         "top10Source": "coingecko",
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
         "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
@@ -1319,7 +1304,7 @@
       "flags": [
         {
           "level": "medium",
-          "text": "Top 10 accounts hold 57.1% of supply (rule: ≤ 50%)",
+          "text": "Top 10 accounts hold 54.8% of supply (rule: ≤ 50%)",
           "src": "https://solscan.io/token/Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump#holders"
         }
       ],
@@ -1327,32 +1312,32 @@
       "verdict": "watch"
     },
     {
-      "name": "Pikku / SOL",
+      "name": "GTA 6 / SOL",
       "source": "fresh-active",
-      "mint": "Ha59jGL4xTpS5PsKiThs9iLH6aSFLRRx2GpqxQmuS9an",
-      "poolAddress": "6XMLMqyVqHTxQBcpji3JkZxmHPaHMnNv2hhAkM8yT8SF",
+      "mint": "6b5de61K7qnwGhvzNUb6L1T2c9puz2snxtSwEMxtvmr",
+      "poolAddress": "9PSngbG6NeaFfZnCe6YmkghvZJXYSFQLz7yhu7atXdg6",
       "dex": "pumpswap",
-      "symbol": "Pikku",
-      "createdAt": "2026-12-14T08:19:44Z",
-      "ageMinutes": 60.487633333333335,
-      "liquidityUsd": 36008.4813,
-      "volume24h": 1725786.04035743,
-      "fdvUsd": 338529.8339,
-      "priceUsd": 0.0003385298339,
-      "buys1h": 19120,
-      "sells1h": 11113,
-      "gtScore": 65.65311688311688,
+      "symbol": "GTA 6",
+      "createdAt": "2026-12-14T10:47:31Z",
+      "ageMinutes": 25.299533333333333,
+      "liquidityUsd": 87063.0236,
+      "volume24h": 1575603.01081759,
+      "fdvUsd": 51083.59375,
+      "priceUsd": 0.00005108359375,
+      "buys1h": 3601,
+      "sells1h": 2088,
+      "gtScore": 75.58441558441558,
       "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/6XMLMqyVqHTxQBcpji3JkZxmHPaHMnNv2hhAkM8yT8SF",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/6XMLMqyVqHTxQBcpji3JkZxmHPaHMnNv2hhAkM8yT8SF",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/Ha59jGL4xTpS5PsKiThs9iLH6aSFLRRx2GpqxQmuS9an",
-        "solscan": "https://solscan.io/token/Ha59jGL4xTpS5PsKiThs9iLH6aSFLRRx2GpqxQmuS9an",
-        "holders": "https://solscan.io/token/Ha59jGL4xTpS5PsKiThs9iLH6aSFLRRx2GpqxQmuS9an#holders"
+        "pool": "https://www.geckoterminal.com/solana/pools/9PSngbG6NeaFfZnCe6YmkghvZJXYSFQLz7yhu7atXdg6",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/9PSngbG6NeaFfZnCe6YmkghvZJXYSFQLz7yhu7atXdg6",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/6b5de61K7qnwGhvzNUb6L1T2c9puz2snxtSwEMxtvmr",
+        "solscan": "https://solscan.io/token/6b5de61K7qnwGhvzNUb6L1T2c9puz2snxtSwEMxtvmr",
+        "holders": "https://solscan.io/token/6b5de61K7qnwGhvzNUb6L1T2c9puz2snxtSwEMxtvmr#holders"
       },
       "coingeckoCoinId": null,
-      "holderCount": 2129,
-      "cgTop10Pct": 87.6129,
-      "developer": "3QS9AQY3mJAptmFpc9RNapdkrQphDiUfmZXyxouujKTe",
+      "holderCount": 504,
+      "cgTop10Pct": 98.4243,
+      "developer": "97FHi6THFfWhAzu2xY5Ue75Aqvm7ySGUUDBZDPymjr3x",
       "cgSecurity": {
         "mint": "no",
         "freeze": "no",
@@ -1361,20 +1346,20 @@
       },
       "tradeCheck": {
         "trades": 300,
-        "buys": 184,
-        "sells": 116,
-        "uniqueBuyers": 78,
-        "uniqueSellers": 76,
-        "sellUsd": 8623.377040447245,
+        "buys": 185,
+        "sells": 115,
+        "uniqueBuyers": 71,
+        "uniqueSellers": 20,
+        "sellUsd": 43666.98910343883,
         "devSellUsd": 0
       },
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 87.6129,
+        "top10Pct": 98.4243,
         "top10Source": "coingecko",
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
-        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
       },
       "crossCheck": {
         "mint": {
@@ -1397,139 +1382,59 @@
       "flags": [
         {
           "level": "medium",
-          "text": "Top 10 accounts hold 87.6% of supply (rule: ≤ 50%)",
-          "src": "https://solscan.io/token/Ha59jGL4xTpS5PsKiThs9iLH6aSFLRRx2GpqxQmuS9an#holders"
-        }
-      ],
-      "score": 2,
-      "verdict": "watch"
-    },
-    {
-      "name": "Black / SOL",
-      "source": "new",
-      "mint": "B3PMsrS8w3K3DGdkupVP4t2eqgNJycTds9trpBsEhLW1",
-      "poolAddress": "2rqpTErKnE8C5m79DaBg64S5CyrYJLfj9SJLTbGtXSz3",
-      "dex": "pump-fun",
-      "symbol": "Black",
-      "createdAt": "2026-12-14T09:19:50Z",
-      "ageMinutes": 0.38763333333333333,
-      "liquidityUsd": 2964.88852209949,
-      "volume24h": 742.2293268107,
-      "fdvUsd": 3252.94533,
-      "priceUsd": 0.000004542870459174807,
-      "buys1h": 3,
-      "sells1h": 3,
-      "gtScore": null,
-      "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/2rqpTErKnE8C5m79DaBg64S5CyrYJLfj9SJLTbGtXSz3",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/2rqpTErKnE8C5m79DaBg64S5CyrYJLfj9SJLTbGtXSz3",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/B3PMsrS8w3K3DGdkupVP4t2eqgNJycTds9trpBsEhLW1",
-        "solscan": "https://solscan.io/token/B3PMsrS8w3K3DGdkupVP4t2eqgNJycTds9trpBsEhLW1",
-        "holders": "https://solscan.io/token/B3PMsrS8w3K3DGdkupVP4t2eqgNJycTds9trpBsEhLW1#holders"
-      },
-      "coingeckoCoinId": null,
-      "holderCount": null,
-      "cgTop10Pct": null,
-      "developer": "timeworn2X1EwMLSzeVhdVTbVSzSCKuibKd2kQ2Lsyn",
-      "cgSecurity": {
-        "mint": "no",
-        "freeze": "no",
-        "honeypot": "unknown",
-        "devPct": 0
-      },
-      "onBondingCurve": true,
-      "tradeCheck": {
-        "trades": 129,
-        "buys": 68,
-        "sells": 61,
-        "uniqueBuyers": 52,
-        "uniqueSellers": 48,
-        "sellUsd": 2232.1113623883734,
-        "devSellUsd": 408.26588694166657
-      },
-      "onchain": {
-        "mintAuthority": null,
-        "freezeAuthority": null,
-        "top10Pct": null,
-        "top10Source": null,
-        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
-        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
-      },
-      "crossCheck": {
-        "mint": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        },
-        "freeze": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        }
-      },
-      "dataQuality": {
-        "mintCheck": "ok",
-        "tokenInfo": "ok",
-        "trades": "ok",
-        "complete": true
-      },
-      "flags": [
-        {
-          "level": "medium",
-          "text": "Thin liquidity: $2,965 (rule: ≥ $5,000)",
-          "src": "https://www.geckoterminal.com/solana/pools/2rqpTErKnE8C5m79DaBg64S5CyrYJLfj9SJLTbGtXSz3"
+          "text": "Top 10 accounts hold 98.4% of supply (rule: ≤ 50%)",
+          "src": "https://solscan.io/token/6b5de61K7qnwGhvzNUb6L1T2c9puz2snxtSwEMxtvmr#holders"
         },
         {
           "level": "low",
-          "text": "Very new: 0 minutes old",
-          "src": "https://www.geckoterminal.com/solana/pools/2rqpTErKnE8C5m79DaBg64S5CyrYJLfj9SJLTbGtXSz3"
+          "text": "Very new: 25 minutes old",
+          "src": "https://www.geckoterminal.com/solana/pools/9PSngbG6NeaFfZnCe6YmkghvZJXYSFQLz7yhu7atXdg6"
         }
       ],
       "score": 3,
       "verdict": "watch"
     },
     {
-      "name": "Blackout / SOL",
+      "name": "HOTD0G / SOL",
       "source": "new",
-      "mint": "8bnVj2bzd121REz3WoM3ArGxPNs3YMRbHa6CLsYapump",
-      "poolAddress": "E6rx97pWu114r7rJLYTbDtYaStpobm2eAgwqqYKqXk9Y",
-      "dex": "pump-fun",
-      "symbol": "Blackout",
-      "createdAt": "2026-12-14T09:19:54Z",
-      "ageMinutes": 0.3209666666666667,
-      "liquidityUsd": 2382.3371,
-      "volume24h": 2012.0182847929,
-      "fdvUsd": 3927.727536,
-      "priceUsd": 0.0000034609991345398306,
-      "buys1h": 37,
-      "sells1h": 14,
-      "gtScore": null,
+      "mint": "CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL",
+      "poolAddress": "5akE6LZZQKdqbBKHfPG87jTNKdF8gbaey7Cx7JcKkSSh",
+      "dex": "pumpswap",
+      "symbol": "HOTD0G",
+      "createdAt": "2026-12-14T11:12:25Z",
+      "ageMinutes": 0.39953333333333335,
+      "liquidityUsd": 14008.3103432302,
+      "volume24h": 0.6504923761,
+      "fdvUsd": 36499.81865,
+      "priceUsd": 0.0000368875138896305,
+      "buys1h": 3,
+      "sells1h": 0,
+      "gtScore": 21.818181818181817,
       "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/E6rx97pWu114r7rJLYTbDtYaStpobm2eAgwqqYKqXk9Y",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/E6rx97pWu114r7rJLYTbDtYaStpobm2eAgwqqYKqXk9Y",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/8bnVj2bzd121REz3WoM3ArGxPNs3YMRbHa6CLsYapump",
-        "solscan": "https://solscan.io/token/8bnVj2bzd121REz3WoM3ArGxPNs3YMRbHa6CLsYapump",
-        "holders": "https://solscan.io/token/8bnVj2bzd121REz3WoM3ArGxPNs3YMRbHa6CLsYapump#holders"
+        "pool": "https://www.geckoterminal.com/solana/pools/5akE6LZZQKdqbBKHfPG87jTNKdF8gbaey7Cx7JcKkSSh",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/5akE6LZZQKdqbBKHfPG87jTNKdF8gbaey7Cx7JcKkSSh",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL",
+        "solscan": "https://solscan.io/token/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL",
+        "holders": "https://solscan.io/token/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL#holders"
       },
       "coingeckoCoinId": null,
       "holderCount": null,
       "cgTop10Pct": null,
-      "developer": "4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa",
+      "developer": "4ggWnhJAXDaADqdC4WgmEWKagM9djaL12tg3rHgo4BZ3",
       "cgSecurity": {
         "mint": "no",
         "freeze": "no",
         "honeypot": "unknown",
-        "devPct": 21.53
+        "devPct": 0
       },
-      "onBondingCurve": true,
       "tradeCheck": {
-        "trades": 129,
-        "buys": 74,
-        "sells": 55,
-        "uniqueBuyers": 65,
-        "uniqueSellers": 35,
-        "sellUsd": 2008.8168494608353,
-        "devSellUsd": 962.5659313276932
+        "trades": 300,
+        "buys": 112,
+        "sells": 188,
+        "uniqueBuyers": 102,
+        "uniqueSellers": 103,
+        "sellUsd": 9494.906229907705,
+        "devSellUsd": 0
       },
       "onchain": {
         "mintAuthority": null,
@@ -1560,50 +1465,45 @@
       "flags": [
         {
           "level": "medium",
-          "text": "Thin liquidity: $2,382 (rule: ≥ $5,000)",
-          "src": "https://www.geckoterminal.com/solana/pools/E6rx97pWu114r7rJLYTbDtYaStpobm2eAgwqqYKqXk9Y"
-        },
-        {
-          "level": "medium",
-          "text": "Developer wallet holds 21.5% of supply (rule: ≤ 20%)",
-          "src": "https://www.geckoterminal.com/solana/tokens/8bnVj2bzd121REz3WoM3ArGxPNs3YMRbHa6CLsYapump"
+          "text": "Low GeckoTerminal trust score: 22/100",
+          "src": "https://www.geckoterminal.com/solana/tokens/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL"
         },
         {
           "level": "low",
           "text": "Very new: 0 minutes old",
-          "src": "https://www.geckoterminal.com/solana/pools/E6rx97pWu114r7rJLYTbDtYaStpobm2eAgwqqYKqXk9Y"
+          "src": "https://www.geckoterminal.com/solana/pools/5akE6LZZQKdqbBKHfPG87jTNKdF8gbaey7Cx7JcKkSSh"
         }
       ],
-      "score": 5,
+      "score": 3,
       "verdict": "watch"
     },
     {
-      "name": "GDOG / SOL",
+      "name": "COLANA / SOL",
       "source": "new",
-      "mint": "BNYFH6mwG3KD7KJHedT9CCT7qxc9z6uy8LQevJTQpump",
-      "poolAddress": "BAmR6o2TZFSDxCYj91kXkUbqSr92UasHjzT2uZ81cwqq",
+      "mint": "5ub9JQt9t1wXJSL5RfZaZaUBXW33ws5ytHi5zVZspump",
+      "poolAddress": "6gCCvr2MxX2kqcxRZqbsWCmHraJxm8NEUGo5Ei9E9LnN",
       "dex": "pump-fun",
-      "symbol": "GDOG",
-      "createdAt": "2026-12-14T09:19:58Z",
-      "ageMinutes": 0.2543,
-      "liquidityUsd": 1285.8141004868,
-      "volume24h": 14.9554029428,
-      "fdvUsd": 1621.250915,
-      "priceUsd": 0.0000016361846196192814,
-      "buys1h": 1,
-      "sells1h": 0,
-      "gtScore": null,
+      "symbol": "COLANA",
+      "createdAt": "2026-12-14T11:12:25Z",
+      "ageMinutes": 0.39953333333333335,
+      "liquidityUsd": 1716.5542,
+      "volume24h": 92.1549823454,
+      "fdvUsd": 4372.650786,
+      "priceUsd": 0.0000021171533123149043,
+      "buys1h": 11,
+      "sells1h": 6,
+      "gtScore": 19.74025974025974,
       "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/BAmR6o2TZFSDxCYj91kXkUbqSr92UasHjzT2uZ81cwqq",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/BAmR6o2TZFSDxCYj91kXkUbqSr92UasHjzT2uZ81cwqq",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/BNYFH6mwG3KD7KJHedT9CCT7qxc9z6uy8LQevJTQpump",
-        "solscan": "https://solscan.io/token/BNYFH6mwG3KD7KJHedT9CCT7qxc9z6uy8LQevJTQpump",
-        "holders": "https://solscan.io/token/BNYFH6mwG3KD7KJHedT9CCT7qxc9z6uy8LQevJTQpump#holders"
+        "pool": "https://www.geckoterminal.com/solana/pools/6gCCvr2MxX2kqcxRZqbsWCmHraJxm8NEUGo5Ei9E9LnN",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/6gCCvr2MxX2kqcxRZqbsWCmHraJxm8NEUGo5Ei9E9LnN",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/5ub9JQt9t1wXJSL5RfZaZaUBXW33ws5ytHi5zVZspump",
+        "solscan": "https://solscan.io/token/5ub9JQt9t1wXJSL5RfZaZaUBXW33ws5ytHi5zVZspump",
+        "holders": "https://solscan.io/token/5ub9JQt9t1wXJSL5RfZaZaUBXW33ws5ytHi5zVZspump#holders"
       },
       "coingeckoCoinId": null,
       "holderCount": null,
       "cgTop10Pct": null,
-      "developer": "98hwgCQutipokmZpHx7aqKN3xphKPXZ7VtufstWaH7iu",
+      "developer": "EAcz3oM76oggzNvVRrqhFX1XVGjQYZ2jwEdugrvapaJf",
       "cgSecurity": {
         "mint": "no",
         "freeze": "no",
@@ -1612,10 +1512,364 @@
       },
       "onBondingCurve": true,
       "tradeCheck": {
-        "trades": 2,
-        "buys": 2,
+        "trades": 17,
+        "buys": 11,
+        "sells": 6,
+        "uniqueBuyers": 4,
+        "uniqueSellers": 4,
+        "sellUsd": 46.07756723974941,
+        "devSellUsd": 4.413775855532617
+      },
+      "onchain": {
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "top10Pct": null,
+        "top10Source": null,
+        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
+        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+      },
+      "crossCheck": {
+        "mint": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        },
+        "freeze": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        }
+      },
+      "dataQuality": {
+        "mintCheck": "ok",
+        "tokenInfo": "ok",
+        "trades": "ok",
+        "complete": true
+      },
+      "flags": [
+        {
+          "level": "medium",
+          "text": "Thin liquidity: $1,717 (rule: ≥ $5,000)",
+          "src": "https://www.geckoterminal.com/solana/pools/6gCCvr2MxX2kqcxRZqbsWCmHraJxm8NEUGo5Ei9E9LnN"
+        },
+        {
+          "level": "medium",
+          "text": "Low GeckoTerminal trust score: 20/100",
+          "src": "https://www.geckoterminal.com/solana/tokens/5ub9JQt9t1wXJSL5RfZaZaUBXW33ws5ytHi5zVZspump"
+        },
+        {
+          "level": "low",
+          "text": "Very new: 0 minutes old",
+          "src": "https://www.geckoterminal.com/solana/pools/6gCCvr2MxX2kqcxRZqbsWCmHraJxm8NEUGo5Ei9E9LnN"
+        }
+      ],
+      "score": 5,
+      "verdict": "watch"
+    },
+    {
+      "name": "ELIZABETH / SOL",
+      "source": "new",
+      "mint": "4woyPm3iemBfzu9tVL7yb5odYdHZ8nJJ7m1WMcujpump",
+      "poolAddress": "28GRem1nyA9SJkGZW2YYyWVZpMeTBEh7FFMmq2Gf51vn",
+      "dex": "pump-fun",
+      "symbol": "ELIZABETH",
+      "createdAt": "2026-12-14T11:12:29Z",
+      "ageMinutes": 0.33286666666666664,
+      "liquidityUsd": 1596.2784,
+      "volume24h": 15.6733031505,
+      "fdvUsd": 4018.751722,
+      "priceUsd": 0.00000200722031819659,
+      "buys1h": 4,
+      "sells1h": 2,
+      "gtScore": 19.74025974025974,
+      "links": {
+        "pool": "https://www.geckoterminal.com/solana/pools/28GRem1nyA9SJkGZW2YYyWVZpMeTBEh7FFMmq2Gf51vn",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/28GRem1nyA9SJkGZW2YYyWVZpMeTBEh7FFMmq2Gf51vn",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/4woyPm3iemBfzu9tVL7yb5odYdHZ8nJJ7m1WMcujpump",
+        "solscan": "https://solscan.io/token/4woyPm3iemBfzu9tVL7yb5odYdHZ8nJJ7m1WMcujpump",
+        "holders": "https://solscan.io/token/4woyPm3iemBfzu9tVL7yb5odYdHZ8nJJ7m1WMcujpump#holders"
+      },
+      "coingeckoCoinId": null,
+      "holderCount": null,
+      "cgTop10Pct": null,
+      "developer": "8LafPYc4Q4XrZmDRoy8E65bXdybKNx4hfkRT92hRYzJx",
+      "cgSecurity": {
+        "mint": "no",
+        "freeze": "no",
+        "honeypot": "unknown",
+        "devPct": 0
+      },
+      "onBondingCurve": true,
+      "tradeCheck": {
+        "trades": 7,
+        "buys": 4,
+        "sells": 3,
+        "uniqueBuyers": 3,
+        "uniqueSellers": 3,
+        "sellUsd": 8.32778713505618,
+        "devSellUsd": 6.9904414793083705
+      },
+      "onchain": {
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "top10Pct": null,
+        "top10Source": null,
+        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
+        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+      },
+      "crossCheck": {
+        "mint": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        },
+        "freeze": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        }
+      },
+      "dataQuality": {
+        "mintCheck": "ok",
+        "tokenInfo": "ok",
+        "trades": "ok",
+        "complete": true
+      },
+      "flags": [
+        {
+          "level": "medium",
+          "text": "Thin liquidity: $1,596 (rule: ≥ $5,000)",
+          "src": "https://www.geckoterminal.com/solana/pools/28GRem1nyA9SJkGZW2YYyWVZpMeTBEh7FFMmq2Gf51vn"
+        },
+        {
+          "level": "medium",
+          "text": "Low GeckoTerminal trust score: 20/100",
+          "src": "https://www.geckoterminal.com/solana/tokens/4woyPm3iemBfzu9tVL7yb5odYdHZ8nJJ7m1WMcujpump"
+        },
+        {
+          "level": "low",
+          "text": "Very new: 0 minutes old",
+          "src": "https://www.geckoterminal.com/solana/pools/28GRem1nyA9SJkGZW2YYyWVZpMeTBEh7FFMmq2Gf51vn"
+        }
+      ],
+      "score": 5,
+      "verdict": "watch"
+    },
+    {
+      "name": "beer / SOL",
+      "source": "new",
+      "mint": "Gb7yjBEK46yBGEwNJ6mRGRSpAb8ibYqQb34gLBsYpump",
+      "poolAddress": "9ox7hbqRUtF8mQ6AEhqSnqgTd1tKDfXGye71ZkpHGhjr",
+      "dex": "pump-fun",
+      "symbol": "beer",
+      "createdAt": "2026-12-14T11:12:26Z",
+      "ageMinutes": 0.3828666666666667,
+      "liquidityUsd": 1056.0042,
+      "volume24h": 158.0529402898,
+      "fdvUsd": 2686.580698,
+      "priceUsd": 0.0000012554147415584832,
+      "buys1h": 8,
+      "sells1h": 4,
+      "gtScore": 19.74025974025974,
+      "links": {
+        "pool": "https://www.geckoterminal.com/solana/pools/9ox7hbqRUtF8mQ6AEhqSnqgTd1tKDfXGye71ZkpHGhjr",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/9ox7hbqRUtF8mQ6AEhqSnqgTd1tKDfXGye71ZkpHGhjr",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/Gb7yjBEK46yBGEwNJ6mRGRSpAb8ibYqQb34gLBsYpump",
+        "solscan": "https://solscan.io/token/Gb7yjBEK46yBGEwNJ6mRGRSpAb8ibYqQb34gLBsYpump",
+        "holders": "https://solscan.io/token/Gb7yjBEK46yBGEwNJ6mRGRSpAb8ibYqQb34gLBsYpump#holders"
+      },
+      "coingeckoCoinId": null,
+      "holderCount": null,
+      "cgTop10Pct": null,
+      "developer": "G7AzdmMwiqT1UStWH1XJNLZPS9Axjyfv2JNZMHjxitAD",
+      "cgSecurity": {
+        "mint": "no",
+        "freeze": "no",
+        "honeypot": "unknown",
+        "devPct": 0
+      },
+      "onBondingCurve": true,
+      "tradeCheck": {
+        "trades": 32,
+        "buys": 17,
+        "sells": 15,
+        "uniqueBuyers": 9,
+        "uniqueSellers": 8,
+        "sellUsd": 131.68866208045634,
+        "devSellUsd": 5.955332023470159
+      },
+      "onchain": {
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "top10Pct": null,
+        "top10Source": null,
+        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
+        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+      },
+      "crossCheck": {
+        "mint": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        },
+        "freeze": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        }
+      },
+      "dataQuality": {
+        "mintCheck": "ok",
+        "tokenInfo": "ok",
+        "trades": "ok",
+        "complete": true
+      },
+      "flags": [
+        {
+          "level": "medium",
+          "text": "Thin liquidity: $1,056 (rule: ≥ $5,000)",
+          "src": "https://www.geckoterminal.com/solana/pools/9ox7hbqRUtF8mQ6AEhqSnqgTd1tKDfXGye71ZkpHGhjr"
+        },
+        {
+          "level": "medium",
+          "text": "Low GeckoTerminal trust score: 20/100",
+          "src": "https://www.geckoterminal.com/solana/tokens/Gb7yjBEK46yBGEwNJ6mRGRSpAb8ibYqQb34gLBsYpump"
+        },
+        {
+          "level": "low",
+          "text": "Very new: 0 minutes old",
+          "src": "https://www.geckoterminal.com/solana/pools/9ox7hbqRUtF8mQ6AEhqSnqgTd1tKDfXGye71ZkpHGhjr"
+        }
+      ],
+      "score": 5,
+      "verdict": "watch"
+    },
+    {
+      "name": "HOTD0G / SOL",
+      "source": "new",
+      "mint": "CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL",
+      "poolAddress": "2z2kYARHKYNNREnJr6kDVsxSJqwxUgDPFKZXowdCToHi",
+      "dex": "meteora-damm-v2",
+      "symbol": "HOTD0G",
+      "createdAt": "2026-12-14T11:12:25Z",
+      "ageMinutes": 0.39953333333333335,
+      "liquidityUsd": 0.0848417019812571,
+      "volume24h": 0.002865692243,
+      "fdvUsd": 27100.83144,
+      "priceUsd": 0.000027100831438575304,
+      "buys1h": 1,
+      "sells1h": 0,
+      "gtScore": 21.818181818181817,
+      "links": {
+        "pool": "https://www.geckoterminal.com/solana/pools/2z2kYARHKYNNREnJr6kDVsxSJqwxUgDPFKZXowdCToHi",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/2z2kYARHKYNNREnJr6kDVsxSJqwxUgDPFKZXowdCToHi",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL",
+        "solscan": "https://solscan.io/token/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL",
+        "holders": "https://solscan.io/token/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL#holders"
+      },
+      "coingeckoCoinId": null,
+      "holderCount": null,
+      "cgTop10Pct": null,
+      "developer": "4ggWnhJAXDaADqdC4WgmEWKagM9djaL12tg3rHgo4BZ3",
+      "cgSecurity": {
+        "mint": "no",
+        "freeze": "no",
+        "honeypot": "unknown",
+        "devPct": 0
+      },
+      "tradeCheck": {
+        "trades": 17,
+        "buys": 13,
+        "sells": 4,
+        "uniqueBuyers": 8,
+        "uniqueSellers": 2,
+        "sellUsd": 0.024394799255354246,
+        "devSellUsd": 0
+      },
+      "onchain": {
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "top10Pct": null,
+        "top10Source": null,
+        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
+        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+      },
+      "crossCheck": {
+        "mint": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        },
+        "freeze": {
+          "coingecko": "no",
+          "solana": "no",
+          "agree": true
+        }
+      },
+      "dataQuality": {
+        "mintCheck": "ok",
+        "tokenInfo": "ok",
+        "trades": "ok",
+        "complete": true
+      },
+      "flags": [
+        {
+          "level": "medium",
+          "text": "Thin liquidity: $0 (rule: ≥ $5,000)",
+          "src": "https://www.geckoterminal.com/solana/pools/2z2kYARHKYNNREnJr6kDVsxSJqwxUgDPFKZXowdCToHi"
+        },
+        {
+          "level": "medium",
+          "text": "Low GeckoTerminal trust score: 22/100",
+          "src": "https://www.geckoterminal.com/solana/tokens/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL"
+        },
+        {
+          "level": "low",
+          "text": "Very new: 0 minutes old",
+          "src": "https://www.geckoterminal.com/solana/pools/2z2kYARHKYNNREnJr6kDVsxSJqwxUgDPFKZXowdCToHi"
+        }
+      ],
+      "score": 5,
+      "verdict": "watch"
+    },
+    {
+      "name": "HOTD0G / SOL",
+      "source": "new",
+      "mint": "CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL",
+      "poolAddress": "2LHeeHFXDEjUScfq4v7iqWq2CDvBGBKGPyViABnVWfZq",
+      "dex": "meteora-dbc",
+      "symbol": "HOTD0G",
+      "createdAt": "2026-12-14T11:12:25Z",
+      "ageMinutes": 0.39953333333333335,
+      "liquidityUsd": 0.0207401649619266,
+      "volume24h": 0.005150500937,
+      "fdvUsd": 0.02588162799,
+      "priceUsd": 2.588162799028554e-11,
+      "buys1h": 1,
+      "sells1h": 0,
+      "gtScore": 21.818181818181817,
+      "links": {
+        "pool": "https://www.geckoterminal.com/solana/pools/2LHeeHFXDEjUScfq4v7iqWq2CDvBGBKGPyViABnVWfZq",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/2LHeeHFXDEjUScfq4v7iqWq2CDvBGBKGPyViABnVWfZq",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL",
+        "solscan": "https://solscan.io/token/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL",
+        "holders": "https://solscan.io/token/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL#holders"
+      },
+      "coingeckoCoinId": null,
+      "holderCount": null,
+      "cgTop10Pct": null,
+      "developer": "4ggWnhJAXDaADqdC4WgmEWKagM9djaL12tg3rHgo4BZ3",
+      "cgSecurity": {
+        "mint": "no",
+        "freeze": "no",
+        "honeypot": "unknown",
+        "devPct": 0
+      },
+      "tradeCheck": {
+        "trades": 1,
+        "buys": 1,
         "sells": 0,
-        "uniqueBuyers": 2,
+        "uniqueBuyers": 1,
         "uniqueSellers": 0,
         "sellUsd": 0,
         "devSellUsd": 0
@@ -1649,240 +1903,73 @@
       "flags": [
         {
           "level": "medium",
-          "text": "Thin liquidity: $1,286 (rule: ≥ $5,000)",
-          "src": "https://www.geckoterminal.com/solana/pools/BAmR6o2TZFSDxCYj91kXkUbqSr92UasHjzT2uZ81cwqq"
+          "text": "Thin liquidity: $0 (rule: ≥ $5,000)",
+          "src": "https://www.geckoterminal.com/solana/pools/2LHeeHFXDEjUScfq4v7iqWq2CDvBGBKGPyViABnVWfZq"
+        },
+        {
+          "level": "medium",
+          "text": "Low GeckoTerminal trust score: 22/100",
+          "src": "https://www.geckoterminal.com/solana/tokens/CZmFHSSbtaYxEmBe4ZeCHEYfjYhruQDbfafXY23gZtxL"
         },
         {
           "level": "low",
           "text": "Very new: 0 minutes old",
-          "src": "https://www.geckoterminal.com/solana/pools/BAmR6o2TZFSDxCYj91kXkUbqSr92UasHjzT2uZ81cwqq"
-        }
-      ],
-      "score": 3,
-      "verdict": "watch"
-    },
-    {
-      "name": "nihao / SOL",
-      "source": "new",
-      "mint": "8N6B8ERa5qTnKMXQX3JgTWjHAfSqN3hfRYdAuqpTpump",
-      "poolAddress": "F3ys8VSZfs3HLfvvH48N5Ns42pQp766keZKCaEM8G18o",
-      "dex": "pump-fun",
-      "symbol": "nihao",
-      "createdAt": "2026-12-14T09:19:51Z",
-      "ageMinutes": 0.37096666666666667,
-      "liquidityUsd": 924.837051260779,
-      "volume24h": 8.3152850927,
-      "fdvUsd": 2331.312828,
-      "priceUsd": 4.4775746863632064e-7,
-      "buys1h": 2,
-      "sells1h": 0,
-      "gtScore": null,
-      "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/F3ys8VSZfs3HLfvvH48N5Ns42pQp766keZKCaEM8G18o",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/F3ys8VSZfs3HLfvvH48N5Ns42pQp766keZKCaEM8G18o",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/8N6B8ERa5qTnKMXQX3JgTWjHAfSqN3hfRYdAuqpTpump",
-        "solscan": "https://solscan.io/token/8N6B8ERa5qTnKMXQX3JgTWjHAfSqN3hfRYdAuqpTpump",
-        "holders": "https://solscan.io/token/8N6B8ERa5qTnKMXQX3JgTWjHAfSqN3hfRYdAuqpTpump#holders"
-      },
-      "coingeckoCoinId": null,
-      "holderCount": null,
-      "cgTop10Pct": null,
-      "developer": "9PBrW4UfuwYKVsGgoBt2qsHx9N2YVVA9aNTzVUP5XQdB",
-      "cgSecurity": {
-        "mint": "no",
-        "freeze": "no",
-        "honeypot": "unknown",
-        "devPct": 0.11
-      },
-      "onBondingCurve": true,
-      "tradeCheck": {
-        "trades": 26,
-        "buys": 16,
-        "sells": 10,
-        "uniqueBuyers": 6,
-        "uniqueSellers": 6,
-        "sellUsd": 62.58796680223158,
-        "devSellUsd": 22.686340881098822
-      },
-      "onchain": {
-        "mintAuthority": null,
-        "freezeAuthority": null,
-        "top10Pct": null,
-        "top10Source": null,
-        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
-        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
-      },
-      "crossCheck": {
-        "mint": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        },
-        "freeze": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        }
-      },
-      "dataQuality": {
-        "mintCheck": "ok",
-        "tokenInfo": "ok",
-        "trades": "ok",
-        "complete": true
-      },
-      "flags": [
-        {
-          "level": "medium",
-          "text": "Thin liquidity: $925 (rule: ≥ $5,000)",
-          "src": "https://www.geckoterminal.com/solana/pools/F3ys8VSZfs3HLfvvH48N5Ns42pQp766keZKCaEM8G18o"
-        },
-        {
-          "level": "low",
-          "text": "Very new: 0 minutes old",
-          "src": "https://www.geckoterminal.com/solana/pools/F3ys8VSZfs3HLfvvH48N5Ns42pQp766keZKCaEM8G18o"
-        }
-      ],
-      "score": 3,
-      "verdict": "watch"
-    },
-    {
-      "name": "ROTIG / SOL",
-      "source": "new",
-      "mint": "HqSMYCpFLFrtkvFDpJjpya4mHJHdTw4WjMjoREUdAzvW",
-      "poolAddress": "7YWpCypwWg3uZzwMnJy9Jd5iNM9cKMepkVyNSH1fFsUF",
-      "dex": "pump-fun",
-      "symbol": "ROTIG",
-      "createdAt": "2026-12-14T09:19:43Z",
-      "ageMinutes": 0.5043,
-      "liquidityUsd": 492.8513,
-      "volume24h": 6.1169633257,
-      "fdvUsd": 570.468432,
-      "priceUsd": 2.846542901089919e-7,
-      "buys1h": 2,
-      "sells1h": 7,
-      "gtScore": 18.7012987012987,
-      "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/7YWpCypwWg3uZzwMnJy9Jd5iNM9cKMepkVyNSH1fFsUF",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/7YWpCypwWg3uZzwMnJy9Jd5iNM9cKMepkVyNSH1fFsUF",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/HqSMYCpFLFrtkvFDpJjpya4mHJHdTw4WjMjoREUdAzvW",
-        "solscan": "https://solscan.io/token/HqSMYCpFLFrtkvFDpJjpya4mHJHdTw4WjMjoREUdAzvW",
-        "holders": "https://solscan.io/token/HqSMYCpFLFrtkvFDpJjpya4mHJHdTw4WjMjoREUdAzvW#holders"
-      },
-      "coingeckoCoinId": null,
-      "holderCount": null,
-      "cgTop10Pct": null,
-      "developer": "EndoVd5G4c4Xdbwdo9YNCbBURYcFnrjyLim6xBpVK3wV",
-      "cgSecurity": {
-        "mint": "no",
-        "freeze": "no",
-        "honeypot": "unknown",
-        "devPct": 0
-      },
-      "onBondingCurve": true,
-      "tradeCheck": {
-        "trades": 10,
-        "buys": 3,
-        "sells": 7,
-        "uniqueBuyers": 3,
-        "uniqueSellers": 3,
-        "sellUsd": 4.761603037649493,
-        "devSellUsd": 0.6033638389487962
-      },
-      "onchain": {
-        "mintAuthority": null,
-        "freezeAuthority": null,
-        "top10Pct": null,
-        "top10Source": null,
-        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
-        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
-      },
-      "crossCheck": {
-        "mint": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        },
-        "freeze": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        }
-      },
-      "dataQuality": {
-        "mintCheck": "ok",
-        "tokenInfo": "ok",
-        "trades": "ok",
-        "complete": true
-      },
-      "flags": [
-        {
-          "level": "medium",
-          "text": "Thin liquidity: $493 (rule: ≥ $5,000)",
-          "src": "https://www.geckoterminal.com/solana/pools/7YWpCypwWg3uZzwMnJy9Jd5iNM9cKMepkVyNSH1fFsUF"
-        },
-        {
-          "level": "medium",
-          "text": "Low GeckoTerminal trust score: 19/100",
-          "src": "https://www.geckoterminal.com/solana/tokens/HqSMYCpFLFrtkvFDpJjpya4mHJHdTw4WjMjoREUdAzvW"
-        },
-        {
-          "level": "low",
-          "text": "Very new: 1 minutes old",
-          "src": "https://www.geckoterminal.com/solana/pools/7YWpCypwWg3uZzwMnJy9Jd5iNM9cKMepkVyNSH1fFsUF"
+          "src": "https://www.geckoterminal.com/solana/pools/2LHeeHFXDEjUScfq4v7iqWq2CDvBGBKGPyViABnVWfZq"
         }
       ],
       "score": 5,
       "verdict": "watch"
     },
     {
-      "name": "OPOS / SOL",
+      "name": "LINT / SOL",
       "source": "new",
-      "mint": "4FodBtntnVdyRg2KzRNkJtdaEwJkdVZAu5g4vfr7rwWq",
-      "poolAddress": "9vmUy4zKy2VEZwpU9VbCX4fFmshD4gsGKyak5ydq2qyS",
-      "dex": "meteora-damm-v2",
-      "symbol": "OPOS",
-      "createdAt": "2026-12-14T09:19:49Z",
-      "ageMinutes": 0.4043,
-      "liquidityUsd": 0.5749,
-      "volume24h": 0.002873811659,
-      "fdvUsd": 11615.35932,
-      "priceUsd": 0.000011615359318875325,
-      "buys1h": 2,
-      "sells1h": 0,
-      "gtScore": 11.428571428571429,
+      "mint": "CzfYDYHUu7iRjHNdiXQ3T577uXQPXyEy5nHws3MEpump",
+      "poolAddress": "ACeZPJkbkPvm1fetUHwyN7ie24NzwKyQERYwd43pzekM",
+      "dex": "pump-fun",
+      "symbol": "LINT",
+      "createdAt": "2026-12-14T11:12:37Z",
+      "ageMinutes": 0.19953333333333334,
+      "liquidityUsd": null,
+      "volume24h": 135.8124416325,
+      "fdvUsd": 1677.517327,
+      "priceUsd": 0.0000016589896563011557,
+      "buys1h": 3,
+      "sells1h": 2,
+      "gtScore": 0,
       "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/9vmUy4zKy2VEZwpU9VbCX4fFmshD4gsGKyak5ydq2qyS",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/9vmUy4zKy2VEZwpU9VbCX4fFmshD4gsGKyak5ydq2qyS",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/4FodBtntnVdyRg2KzRNkJtdaEwJkdVZAu5g4vfr7rwWq",
-        "solscan": "https://solscan.io/token/4FodBtntnVdyRg2KzRNkJtdaEwJkdVZAu5g4vfr7rwWq",
-        "holders": "https://solscan.io/token/4FodBtntnVdyRg2KzRNkJtdaEwJkdVZAu5g4vfr7rwWq#holders"
+        "pool": "https://www.geckoterminal.com/solana/pools/ACeZPJkbkPvm1fetUHwyN7ie24NzwKyQERYwd43pzekM",
+        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/ACeZPJkbkPvm1fetUHwyN7ie24NzwKyQERYwd43pzekM",
+        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/CzfYDYHUu7iRjHNdiXQ3T577uXQPXyEy5nHws3MEpump",
+        "solscan": "https://solscan.io/token/CzfYDYHUu7iRjHNdiXQ3T577uXQPXyEy5nHws3MEpump",
+        "holders": "https://solscan.io/token/CzfYDYHUu7iRjHNdiXQ3T577uXQPXyEy5nHws3MEpump#holders"
       },
       "coingeckoCoinId": null,
-      "holderCount": 25,
-      "cgTop10Pct": 91.3029,
-      "developer": null,
+      "holderCount": null,
+      "cgTop10Pct": null,
+      "developer": "3LzyA5qb4xzuw74pu18qVVywaYP8dGKYFjzb2xi1ynCa",
       "cgSecurity": {
         "mint": null,
         "freeze": null,
         "honeypot": "unknown",
-        "devPct": null
+        "devPct": 0
       },
+      "onBondingCurve": true,
       "tradeCheck": {
-        "trades": 2,
-        "buys": 2,
-        "sells": 0,
-        "uniqueBuyers": 2,
-        "uniqueSellers": 0,
-        "sellUsd": 0,
-        "devSellUsd": 0
+        "trades": 11,
+        "buys": 9,
+        "sells": 2,
+        "uniqueBuyers": 9,
+        "uniqueSellers": 2,
+        "sellUsd": 67.10973492969373,
+        "devSellUsd": 41.724151314063036
       },
       "onchain": {
         "mintAuthority": null,
         "freezeAuthority": null,
-        "top10Pct": 91.3029,
-        "top10Source": "coingecko",
+        "top10Pct": null,
+        "top10Source": null,
         "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
-        "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
       },
       "crossCheck": null,
       "dataQuality": {
@@ -1894,115 +1981,22 @@
       "flags": [
         {
           "level": "medium",
-          "text": "Thin liquidity: $1 (rule: ≥ $5,000)",
-          "src": "https://www.geckoterminal.com/solana/pools/9vmUy4zKy2VEZwpU9VbCX4fFmshD4gsGKyak5ydq2qyS"
+          "text": "Liquidity not reported yet (rule: ≥ $5,000)",
+          "src": "https://www.geckoterminal.com/solana/pools/ACeZPJkbkPvm1fetUHwyN7ie24NzwKyQERYwd43pzekM"
         },
         {
           "level": "medium",
-          "text": "Top 10 accounts hold 91.3% of supply (rule: ≤ 50%)",
-          "src": "https://solscan.io/token/4FodBtntnVdyRg2KzRNkJtdaEwJkdVZAu5g4vfr7rwWq#holders"
-        },
-        {
-          "level": "medium",
-          "text": "Low GeckoTerminal trust score: 11/100",
-          "src": "https://www.geckoterminal.com/solana/tokens/4FodBtntnVdyRg2KzRNkJtdaEwJkdVZAu5g4vfr7rwWq"
+          "text": "Low GeckoTerminal trust score: 0/100",
+          "src": "https://www.geckoterminal.com/solana/tokens/CzfYDYHUu7iRjHNdiXQ3T577uXQPXyEy5nHws3MEpump"
         },
         {
           "level": "low",
           "text": "Very new: 0 minutes old",
-          "src": "https://www.geckoterminal.com/solana/pools/9vmUy4zKy2VEZwpU9VbCX4fFmshD4gsGKyak5ydq2qyS"
+          "src": "https://www.geckoterminal.com/solana/pools/ACeZPJkbkPvm1fetUHwyN7ie24NzwKyQERYwd43pzekM"
         }
       ],
-      "score": 7,
+      "score": 5,
       "verdict": "watch"
-    },
-    {
-      "name": "Datacat / SOL",
-      "source": "new",
-      "mint": "J6WRYP6VZnXHjWZg13vRvezzCAEDGdBWUcwEboZqocrE",
-      "poolAddress": "7va2Y5oREdsfgLDdekqs4E5e4oixXswTxL699CZQbyNg",
-      "dex": "pumpswap",
-      "symbol": "Datacat",
-      "createdAt": "2026-12-14T09:19:47Z",
-      "ageMinutes": 0.4376333333333333,
-      "liquidityUsd": 3450.2251,
-      "volume24h": 289.0616875808,
-      "fdvUsd": 3775.96464,
-      "priceUsd": 0.0000040248318919343855,
-      "buys1h": 11,
-      "sells1h": 0,
-      "gtScore": null,
-      "links": {
-        "pool": "https://www.geckoterminal.com/solana/pools/7va2Y5oREdsfgLDdekqs4E5e4oixXswTxL699CZQbyNg",
-        "poolApi": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/7va2Y5oREdsfgLDdekqs4E5e4oixXswTxL699CZQbyNg",
-        "tokenInfo": "https://www.geckoterminal.com/solana/tokens/J6WRYP6VZnXHjWZg13vRvezzCAEDGdBWUcwEboZqocrE",
-        "solscan": "https://solscan.io/token/J6WRYP6VZnXHjWZg13vRvezzCAEDGdBWUcwEboZqocrE",
-        "holders": "https://solscan.io/token/J6WRYP6VZnXHjWZg13vRvezzCAEDGdBWUcwEboZqocrE#holders"
-      },
-      "coingeckoCoinId": null,
-      "holderCount": null,
-      "cgTop10Pct": null,
-      "developer": "CGUxQH7coMfRB29ffaN8xdhyzjc8q3wk8KPxi1FSm6XR",
-      "cgSecurity": {
-        "mint": "no",
-        "freeze": "no",
-        "honeypot": "unknown",
-        "devPct": 0
-      },
-      "tradeCheck": {
-        "trades": 125,
-        "buys": 101,
-        "sells": 24,
-        "uniqueBuyers": 100,
-        "uniqueSellers": 19,
-        "sellUsd": 925.0290395105235,
-        "devSellUsd": 0
-      },
-      "onchain": {
-        "mintAuthority": null,
-        "freezeAuthority": null,
-        "top10Pct": null,
-        "top10Source": null,
-        "top10Error": "RPC getTokenLargestAccounts: Too many requests for a specific RPC call",
-        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
-      },
-      "crossCheck": {
-        "mint": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        },
-        "freeze": {
-          "coingecko": "no",
-          "solana": "no",
-          "agree": true
-        }
-      },
-      "dataQuality": {
-        "mintCheck": "ok",
-        "tokenInfo": "ok",
-        "trades": "ok",
-        "complete": true
-      },
-      "flags": [
-        {
-          "level": "high",
-          "text": "No sells in the last hour against 11 buys (possible honeypot)",
-          "src": "https://www.geckoterminal.com/solana/pools/7va2Y5oREdsfgLDdekqs4E5e4oixXswTxL699CZQbyNg"
-        },
-        {
-          "level": "medium",
-          "text": "Thin liquidity: $3,450 (rule: ≥ $5,000)",
-          "src": "https://www.geckoterminal.com/solana/pools/7va2Y5oREdsfgLDdekqs4E5e4oixXswTxL699CZQbyNg"
-        },
-        {
-          "level": "low",
-          "text": "Very new: 0 minutes old",
-          "src": "https://www.geckoterminal.com/solana/pools/7va2Y5oREdsfgLDdekqs4E5e4oixXswTxL699CZQbyNg"
-        }
-      ],
-      "score": 6,
-      "verdict": "drop"
     }
   ]
 }
